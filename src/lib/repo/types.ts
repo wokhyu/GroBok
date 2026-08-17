@@ -1,0 +1,103 @@
+import type {
+  BaiDang,
+  BinhLuan,
+  Book,
+  Bookmark,
+  CauLacBo,
+  GhiChep,
+  GiaSach,
+  MucGiaSach,
+  NguoiDung,
+  Progress,
+  ReadingSession,
+  SachDanhMuc,
+  SachRef,
+  Settings,
+  TrangThaiDoc,
+} from "@/lib/db";
+
+/**
+ * Toàn bộ truy cập dữ liệu của app đi qua interface này.
+ *
+ * Giai đoạn MVP chỉ có bản cài đặt local (Dexie/IndexedDB). Khi thêm backend
+ * chỉ cần viết thêm một bản cài đặt khác cho cùng interface rồi đổi export
+ * trong `repo/index.ts` — tầng UI không phải sửa gì.
+ */
+export interface KhoDuLieu {
+  /** Thêm sách mới; trả về id vừa tạo. */
+  themSach(sach: Book): Promise<string>;
+  layDanhSachSach(): Promise<Book[]>;
+  laySach(id: string): Promise<Book | undefined>;
+  xoaSach(id: string): Promise<void>;
+  danhDauVuaMo(id: string): Promise<void>;
+
+  luuTienDo(tienDo: Progress): Promise<void>;
+  layTienDo(bookId: string): Promise<Progress | undefined>;
+  layTatCaTienDo(): Promise<Progress[]>;
+
+  ghiPhienDoc(phien: ReadingSession): Promise<void>;
+  layPhienDoc(tuNgay?: string): Promise<ReadingSession[]>;
+
+  themBookmark(bm: Bookmark): Promise<void>;
+  layBookmark(bookId: string): Promise<Bookmark[]>;
+  xoaBookmark(id: number): Promise<void>;
+
+  layCaiDat(): Promise<Settings>;
+  luuCaiDat(caiDat: Settings): Promise<void>;
+
+  // --- Danh mục sách dựng sẵn ---
+
+  layDanhMuc(): Promise<SachDanhMuc[]>;
+  laySachDanhMuc(id: string): Promise<SachDanhMuc | undefined>;
+  /** Lọc theo thể loại; bỏ trống thì lấy tất cả. Kết quả đã sắp theo lượt đánh giá. */
+  timSachDanhMuc(tuKhoa: string, theLoai?: string): Promise<SachDanhMuc[]>;
+
+  // --- Giá sách ---
+
+  layGiaSach(): Promise<GiaSach[]>;
+  themGiaSach(gia: GiaSach): Promise<void>;
+  xoaGiaSach(id: string): Promise<void>;
+
+  layMucGiaSach(): Promise<MucGiaSach[]>;
+  layMotMucGiaSach(ref: SachRef): Promise<MucGiaSach | undefined>;
+  /** Thêm mới hoặc cập nhật; `id` của mục chính là `SachRef` nên không bao giờ trùng. */
+  luuMucGiaSach(muc: MucGiaSach): Promise<void>;
+  doiTrangThaiDoc(ref: SachRef, trangThai: TrangThaiDoc): Promise<void>;
+  boKhoiGiaSach(ref: SachRef): Promise<void>;
+
+  // --- Ghi chép ---
+
+  themGhiChep(gc: GhiChep): Promise<void>;
+  suaGhiChep(id: string, thayDoi: Partial<GhiChep>): Promise<void>;
+  xoaGhiChep(id: string): Promise<void>;
+  /** Bỏ trống `ref` để lấy toàn bộ ghi chép, mới nhất trước. */
+  layGhiChep(ref?: SachRef): Promise<GhiChep[]>;
+
+  // --- Người dùng và theo dõi ---
+
+  layNguoiDung(id: string): Promise<NguoiDung | undefined>;
+  layTatCaNguoiDung(): Promise<NguoiDung[]>;
+  luuNguoiDung(nd: NguoiDung): Promise<void>;
+  layDangTheoDoi(nguoiTheoDoi: string): Promise<string[]>;
+  layNguoiTheoDoi(nguoiDuocTheoDoi: string): Promise<string[]>;
+  datTheoDoi(nguoiTheoDoi: string, nguoiDuocTheoDoi: string, theoDoi: boolean): Promise<void>;
+
+  // --- Bảng tin ---
+
+  layBaiDang(gioiHan?: number): Promise<BaiDang[]>;
+  layBaiDangCuaNguoi(tacGiaId: string): Promise<BaiDang[]>;
+  themBaiDang(bai: BaiDang): Promise<void>;
+  xoaBaiDang(id: string): Promise<void>;
+  /** Bật/tắt lượt thích của chính người dùng, đồng thời chỉnh số đếm hiển thị. */
+  doiThichBaiDang(id: string): Promise<void>;
+  themBinhLuan(baiId: string, bl: BinhLuan): Promise<void>;
+
+  // --- Câu lạc bộ ---
+
+  layCauLacBo(): Promise<CauLacBo[]>;
+  layMotCauLacBo(id: string): Promise<CauLacBo | undefined>;
+  datThamGiaCauLacBo(id: string, thamGia: boolean): Promise<void>;
+
+  /** Xoá sạch dữ liệu mẫu để nạp lại từ đầu. Không đụng tới sách người dùng tải lên. */
+  xoaDuLieuMau(): Promise<void>;
+}

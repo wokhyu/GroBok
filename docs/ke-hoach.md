@@ -1,0 +1,99 @@
+# Kế hoạch phát triển GroBok
+
+Tài liệu này ghi lại hướng đi của dự án: đã làm xong những gì, đang làm gì, và các giai đoạn còn lại. Cập nhật mỗi khi kết thúc một giai đoạn.
+
+## Mục tiêu
+
+GroBok là ứng dụng đọc sách và ghi lại việc đọc, làm cho người Việt, chạy hoàn toàn trong trình duyệt. Hai nửa của sản phẩm:
+
+- **Trình đọc**: người dùng tự tải file EPUB/PDF lên, đọc tại chỗ với typography hợp tiếng Việt, nghe sách bằng giọng Việt, theo dõi thời gian đọc.
+- **Mạng xã hội đọc sách**: giá sách theo trạng thái, ghi chép và cảm nhận, bảng tin, câu lạc bộ, gợi ý sách theo tâm trạng và sở thích.
+
+Mô hình tính năng của nửa thứ hai tham khảo các nền tảng đọc sách xã hội đang phổ biến, nhưng toàn bộ thương hiệu, bảng màu, văn bản và dữ liệu mẫu đều do dự án tự làm. Không sao chép logo, tên thương hiệu, ảnh hay tài sản thiết kế của bất kỳ ứng dụng nào.
+
+## Quyết định đã chốt
+
+- **Nền tảng**: web demo trước, làm MVP xem được ngay trên trình duyệt.
+- **Nguồn sách**: người dùng tự tải file lên, tránh hoàn toàn vấn đề bản quyền nội dung. Kèm một danh mục sách tiếng Việt dựng sẵn để các màn hình khám phá và ghi chép có dữ liệu.
+- **Lưu trữ**: local trước (IndexedDB qua Dexie), nhưng mọi truy cập dữ liệu đi qua interface `KhoDuLieu` để sau này cắm backend chỉ phải đổi một dòng export.
+- **Mạng xã hội**: giả lập bằng dữ liệu mẫu trong máy, không tài khoản, không server. Giao diện phải nói rõ đây là dữ liệu mẫu.
+- **Bố cục**: responsive đầy đủ — thanh tab dưới đáy trên điện thoại, thanh bên trái từ bề ngang `lg` trở lên.
+- **Thứ tự ưu tiên**: dựng phần mạng xã hội trước, phát triển thêm cho trình đọc sau.
+
+## Kiến trúc điều hướng
+
+| Khu vực | Đường dẫn | Nội dung |
+|---|---|---|
+| Trang chủ | `/` | Đang đọc dở, đồng hồ đọc, tiến độ mục tiêu hôm nay, gợi ý theo tâm trạng, vài bài mới |
+| Khám phá | `/kham-pha` | Tìm sách, lọc thể loại, gợi ý theo tâm trạng, bảng xếp hạng |
+| Giá sách | `/gia-sach` | Ba trạng thái đọc và các giá tự tạo |
+| Cộng đồng | `/cong-dong` | Bảng tin cảm nhận, trích đoạn; câu lạc bộ ở `/cong-dong/clb` |
+| Cá nhân | `/toi` | Thống kê, chuỗi ngày đọc, sách để đời, ghi chép, người theo dõi |
+
+Các đường dẫn khác: `/thu-vien` (file đã tải lên), `/sach/[id]`, `/gia-sach/[id]`, `/dong-ho`, `/nguoi-dung/[id]`, `/toi/ghi-chep`, `/toi/thong-ke`, `/cai-dat`, và `/doc/[id]` cho trình đọc — trang này chiếm trọn màn hình, không kèm khung điều hướng.
+
+## Trạng thái các giai đoạn
+
+### Giai đoạn 1 — Trình đọc (xong)
+
+Thư viện với kéo thả file, đọc metadata và ảnh bìa từ chính file, tìm kiếm không dấu, trình đọc EPUB và PDF, bảng chỉnh typography, nghe sách bằng Web Speech API với giọng tiếng Việt, thống kê thời gian đọc và chuỗi ngày đọc.
+
+Kiểm chứng: `tsc --noEmit` sạch, lint sạch, build sạch, 15/15 test logic, 16/16 bước kiểm chứng đầu-cuối trong Chrome thật.
+
+### G1 — Khung và nền dữ liệu (xong)
+
+- Dexie lên `version(2)` với tám bảng mới: danh mục sách, giá sách, mục giá sách, ghi chép, người dùng, bài đăng, theo dõi, câu lạc bộ.
+- `SachRef` gom hai nguồn sách (file tải lên và danh mục dựng sẵn) về một kiểu tham chiếu dạng chuỗi để Dexie index được.
+- Dữ liệu mẫu trong `src/data/`: 50 cuốn sách tiếng Việt kèm thể loại và nhãn tâm trạng, 12 người dùng giả, 32 bài đăng có bình luận, 6 câu lạc bộ. Toàn bộ mô tả và bài đăng do dự án tự viết.
+- `src/lib/seed.ts` nạp dữ liệu mẫu một lần trong một transaction.
+- `KhoDuLieu` mở rộng thêm sáu nhóm phương thức, `khoLocal` cài đặt đủ.
+- `KhungUngDung` thay thanh điều hướng cũ: tab đáy 5 mục trên điện thoại, thanh bên trái từ `lg`, ẩn cả hai trên `/doc/*`.
+- Ba chỗ dọn dẹp: cài đặt chuyển thành context ở layout gốc, theme áp ở một chỗ duy nhất, bảng màu gộp về `BANG_MAU` trong `src/lib/theme.ts`.
+- Chuyển `/` cũ sang `/thu-vien`, `/thong-ke` sang `/toi/thong-ke`.
+
+Kiểm chứng: 21/21 bước trong Chrome thật cho phần mới, 16/16 bước cũ của trình đọc vẫn đạt, build và lint sạch.
+
+### G2 — Sách và giá sách (chưa làm)
+
+Trang khám phá với ô tìm không dấu và chip thể loại. Trang chi tiết sách: mô tả, điểm đánh giá, nút thêm vào giá và đổi trạng thái đọc, cảm nhận của mọi người. Trang giá sách với ba trạng thái và giá tự tạo. Tách component ảnh bìa thành bản dùng chung cho cả hai nguồn sách.
+
+### G3 — Ghi chép (chưa làm)
+
+Viết trích đoạn, cảm nhận dài và một dòng cảm nhận, có công tắc riêng tư. Trang liệt kê ghi chép, lọc theo sách. Sách để đời trên hồ sơ. Ghi chép công khai chảy vào bảng tin.
+
+### G4 — Trang chủ và đồng hồ đọc (chưa làm)
+
+Trang chủ ghép các khối: sách đang đọc dở, tiến độ mục tiêu hôm nay, gợi ý theo tâm trạng, vài bài mới từ cộng đồng. Đồng hồ đọc tập trung 10/15/25 phút, đếm ngược toàn màn hình, xong thì ghi vào bảng phiên đọc nên thống kê nhận ngay. Màn hình chọn sở thích lần đầu mở ứng dụng.
+
+### G5 — Cộng đồng (chưa làm)
+
+Bảng tin trộn bài đăng mẫu với ghi chép công khai của người dùng, thích và bình luận lưu local. Câu lạc bộ: danh sách, chi tiết, tham gia, thảo luận. Hồ sơ người khác, theo dõi, gợi ý người cùng gu.
+
+### G6 — Hồ sơ và hoàn thiện (chưa làm)
+
+Trang cá nhân gộp thống kê, chuỗi ngày đọc, sách để đời, ghi chép, số người theo dõi. Nhận xét thói quen đọc suy ra từ dữ liệu phiên đọc. Rà lại toàn bộ ở bề ngang 375px.
+
+## Phần logic thuần cần viết và kiểm thử
+
+Đặt trong `src/lib/`, không chạm React, kiểm thử bằng `node --test` như các file đã có trong `tests/`. Đây là phần dễ sai nhất và kiểm thử được mà không cần trình duyệt.
+
+- `goiY.ts` — chấm điểm sách theo tâm trạng và sở thích, loại sách đã đọc, có yếu tố ngẫu nhiên ổn định theo ngày để danh sách không đứng im.
+- `giaSach.ts` — đếm theo trạng thái, chuyển trạng thái, lọc trùng khi thêm sách đã có.
+- `nguoiCungGu.ts` — độ tương đồng giữa hai giá sách theo hệ số Jaccard, tìm người đọc chung một cuốn.
+- `nhanXetThoiQuen.ts` — nhận dữ liệu phiên đọc đã gộp theo ngày, trả một câu nhận xét về thói quen.
+
+## Rủi ro đang theo dõi
+
+- **Khối lượng**: sáu giai đoạn, mỗi giai đoạn cỡ bằng cả MVP ban đầu. Chạy tuần tự, kiểm chứng từng giai đoạn, mỗi giai đoạn xong là xem được.
+- **Dữ liệu mẫu dễ trông giả**: bảng tin ít bài và văn phong giống nhau sẽ làm tính năng trông như chưa xong. Cần đủ số lượng, mốc thời gian rải ra, giọng điệu khác nhau giữa các nhân vật.
+- **Ranh giới thật và giả phải rõ**: người dùng cần biết ngay bài đăng và câu lạc bộ là dữ liệu mẫu chứ không phải người thật.
+- **Đọc vắt qua nửa đêm**: thời gian đọc bị chia cho hai ngày lịch, mỗi ngày có thể dưới ngưỡng 60 giây nên không ngày nào được tính vào chuỗi. Đúng theo định nghĩa hiện tại nhưng đáng xem lại khi làm phần chuỗi ngày đọc trên hồ sơ.
+- **Ngưỡng lưu trữ**: danh mục và dữ liệu mẫu đều là văn bản nên nhẹ; file sách người dùng tải lên mới là phần nặng.
+
+## Cách kiểm chứng mỗi giai đoạn
+
+1. `npm test` — logic thuần, không cần trình duyệt.
+2. `npx tsc --noEmit`, `npm run lint`, `npm run build` — đều phải sạch.
+3. Kịch bản đầu-cuối trong Chrome thật, nối tiếp các bước đã có.
+4. Rà bề ngang 375px: thanh tab không che nội dung, không có thanh cuộn ngang ở bất kỳ trang nào.
+5. Chạy lại đủ các bước kiểm chứng của trình đọc sau mỗi giai đoạn, vì trình đọc là phần đã hoạt động và không được phép hỏng.

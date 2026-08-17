@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-literata), ui-serif, Georgia, serif;
+}
+
+/* Ba bảng màu dưới đây trùng với `BANG_MAU` trong `src/lib/theme.ts`. Trình đọc
+   EPUB dựng nội dung trong iframe riêng nên không đọc được biến CSS ở đây, phải
+   lấy màu từ hằng số TypeScript. Sửa màu thì sửa cả hai chỗ. */
+:root {
+  --nen: #ffffff;
+  --nen-phu: #f6f6f4;
+  --nen-noi: #ffffff;
+  --chu: #1a1a1a;
+  --chu-mo: #6b6b66;
+  --vien: #e4e4e0;
+  --nhan: #b45309;
+  --nhan-mo: #f5ead9;
+}
+
+/* Giao diện tối: nền không đen tuyệt đối và chữ không trắng tinh — tương phản
+   tối đa gây chói khi đọc lâu. */
+:root[data-theme="toi"] {
+  --nen: #16181c;
+  --nen-phu: #1e2126;
+  --nen-noi: #22262c;
+  --chu: #d6d3cd;
+  --chu-mo: #8b8f96;
+  --vien: #2c3037;
+  --nhan: #e0a35c;
+  --nhan-mo: #3a2f22;
+}
+
+/* Giao diện giấy cũ, dịu mắt dưới ánh sáng vàng. */
+:root[data-theme="giay"] {
+  --nen: #f4ecd8;
+  --nen-phu: #ebe1c9;
+  --nen-noi: #faf4e4;
+  --chu: #3b3222;
+  --chu-mo: #7a6c52;
+  --vien: #ddd0b2;
+  --nhan: #8a5a1e;
+  --nhan-mo: #e5d5ae;
+}
+
+body {
+  background: var(--nen);
+  color: var(--chu);
+  font-family: var(--font-sans);
+  /* Chữ Việt có dấu thanh chồng lên dấu mũ (ế, ộ, ữ). Giãn dòng mặc định của
+     web làm hàng trên hàng dưới chạm nhau, nên nới rộng ngay từ gốc. */
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Không dùng scrollbar mặc định thô của Windows trong các panel. */
+.thanh-cuon-manh {
+  scrollbar-width: thin;
+  scrollbar-color: var(--vien) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

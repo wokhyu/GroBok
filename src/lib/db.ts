@@ -1,0 +1,233 @@
+import Dexie, { type EntityTable } from "dexie";
+
+export type DinhDangSach = "epub" | "pdf";
+export type Theme = "sang" | "toi" | "giay";
+export type KieuChu = "sans" | "serif";
+
+/**
+ * Tham chiếu tới một cuốn sách, dùng chung cho cả hai nguồn: file người dùng tự
+ * tải lên (`local:<id>`) và mục trong danh mục dựng sẵn (`dm:<id>`).
+ *
+ * Cố tình để dạng chuỗi thay vì object `{ nguon, id }` vì Dexie chỉ index được
+ * giá trị nguyên thuỷ — có index thì mới lọc ghi chép và bài đăng theo sách được.
+ */
+export type SachRef = string;
+
+export type TrangThaiDoc = "muon-doc" | "dang-doc" | "da-doc";
+export type KieuGhiChep = "trich-doan" | "cam-nhan" | "mot-dong";
+
+export interface Book {
+  id: string;
+  title: string;
+  author: string;
+  /** Tiêu đề đã bỏ dấu, phục vụ tìm kiếm không dấu. */
+  titleNorm: string;
+  authorNorm: string;
+  format: DinhDangSach;
+  /** File gốc người dùng upload. */
+  file: Blob;
+  cover?: Blob;
+  addedAt: number;
+  lastOpenedAt?: number;
+}
+
+export interface Progress {
+  bookId: string;
+  /** EPUB: chuỗi CFI. PDF: số trang dạng chuỗi. */
+  locator: string;
+  /** 0..1 */
+  percent: number;
+  updatedAt: number;
+}
+
+export interface ReadingSession {
+  id?: number;
+  bookId: string;
+  /** 'YYYY-MM-DD' theo giờ địa phương của máy. */
+  date: string;
+  startedAt: number;
+  /** Thời gian đọc thực tế, không tính lúc tab bị ẩn hoặc người dùng idle. */
+  seconds: number;
+}
+
+export interface Bookmark {
+  id?: number;
+  bookId: string;
+  locator: string;
+  excerpt: string;
+  note?: string;
+  createdAt: number;
+}
+
+/** Một cuốn trong danh mục dựng sẵn. Không có file, chỉ có thông tin để ghi chép. */
+export interface SachDanhMuc {
+  id: string;
+  title: string;
+  author: string;
+  titleNorm: string;
+  authorNorm: string;
+  moTa: string;
+  theLoai: string[];
+  /** Nhãn tâm trạng phục vụ gợi ý: "buon", "can-dong-luc"… */
+  tamTrang: string[];
+  nam?: number;
+  nxb?: string;
+  soTrang?: number;
+  /** Điểm trung bình dựng sẵn, 0..5. */
+  diemTb?: number;
+  luotDanhGia?: number;
+}
+
+/** Giá sách người dùng tự tạo, ngoài ba trạng thái đọc mặc định. */
+export interface GiaSach {
+  id: string;
+  ten: string;
+  bieuTuong: string;
+  createdAt: number;
+}
+
+/**
+ * Một cuốn đã được đưa vào giá sách của người dùng.
+ * `id` chính là `sachRef` — mỗi cuốn chỉ có một mục, nên `put` là đủ để cập nhật.
+ */
+export interface MucGiaSach {
+  id: SachRef;
+  trangThai: TrangThaiDoc;
+  giaIds: string[];
+  /** Người dùng tự chấm, 1..5. */
+  diem?: number;
+  batDauLuc?: number;
+  ketThucLuc?: number;
+  capNhatLuc: number;
+}
+
+export interface GhiChep {
+  id: string;
+  sachRef: SachRef;
+  kieu: KieuGhiChep;
+  noiDung: string;
+  trang?: number;
+  riengTu: boolean;
+  createdAt: number;
+  thich: number;
+}
+
+export interface NguoiDung {
+  id: string;
+  ten: string;
+  tenNorm: string;
+  gioiThieu: string;
+  soThich: string[];
+  sachDeDoi: SachRef[];
+  /** Đúng với đúng một bản ghi: chính người đang dùng máy. */
+  laToi?: boolean;
+}
+
+export interface BinhLuan {
+  id: string;
+  tacGiaId: string;
+  noiDung: string;
+  createdAt: number;
+}
+
+export interface BaiDang {
+  id: string;
+  tacGiaId: string;
+  sachRef?: SachRef;
+  kieu: KieuGhiChep | "chia-se";
+  noiDung: string;
+  createdAt: number;
+  thich: number;
+  daThich?: boolean;
+  binhLuan: BinhLuan[];
+}
+
+/** `id` là `${nguoiTheoDoi}|${nguoiDuocTheoDoi}` để khỏi cần khoá phức hợp. */
+export interface TheoDoi {
+  id: string;
+  nguoiTheoDoi: string;
+  nguoiDuocTheoDoi: string;
+  createdAt: number;
+}
+
+export interface CauLacBo {
+  id: string;
+  ten: string;
+  moTa: string;
+  sachRef?: SachRef;
+  /** Lịch sinh hoạt dạng chữ, ví dụ "Tối thứ Năm hằng tuần". */
+  lich: string;
+  thanhVienIds: string[];
+  daThamGia?: boolean;
+  createdAt: number;
+}
+
+export interface Settings {
+  id: "singleton";
+  fontFamily: KieuChu;
+  fontSize: number;
+  lineHeight: number;
+  theme: Theme;
+  ttsVoiceUri?: string;
+  ttsRate: number;
+  dailyGoalMinutes: number;
+  /** Thể loại người dùng quan tâm, chọn ở màn hình chào lần đầu. */
+  interests: string[];
+  daOnboard: boolean;
+}
+
+export const CAI_DAT_MAC_DINH: Settings = {
+  id: "singleton",
+  fontFamily: "serif",
+  fontSize: 18,
+  // 1.8 chứ không phải 1.5: chữ Việt có dấu thanh chồng lên dấu mũ (ế, ộ, ữ),
+  // giãn dòng mặc định của web làm hàng trên hàng dưới dính vào nhau.
+  lineHeight: 1.8,
+  theme: "sang",
+  ttsRate: 1,
+  dailyGoalMinutes: 20,
+  interests: [],
+  daOnboard: false,
+};
+
+/** Id của chính người dùng trong bảng `nguoiDung`. */
+export const TOI = "toi";
+
+const db = new Dexie("grobok") as Dexie & {
+  books: EntityTable<Book, "id">;
+  progress: EntityTable<Progress, "bookId">;
+  sessions: EntityTable<ReadingSession, "id">;
+  bookmarks: EntityTable<Bookmark, "id">;
+  settings: EntityTable<Settings, "id">;
+  sachDanhMuc: EntityTable<SachDanhMuc, "id">;
+  giaSach: EntityTable<GiaSach, "id">;
+  mucGiaSach: EntityTable<MucGiaSach, "id">;
+  ghiChep: EntityTable<GhiChep, "id">;
+  nguoiDung: EntityTable<NguoiDung, "id">;
+  baiDang: EntityTable<BaiDang, "id">;
+  theoDoi: EntityTable<TheoDoi, "id">;
+  cauLacBo: EntityTable<CauLacBo, "id">;
+};
+
+db.version(1).stores({
+  books: "id, addedAt, lastOpenedAt, titleNorm",
+  progress: "bookId, updatedAt",
+  sessions: "++id, bookId, date",
+  bookmarks: "++id, bookId, createdAt",
+  settings: "id",
+});
+
+// Version 2 chỉ khai báo phần thêm mới; Dexie giữ nguyên các bảng của version 1.
+// Dấu * là index đa trị, cho phép lọc theo một phần tử trong mảng.
+db.version(2).stores({
+  sachDanhMuc: "id, titleNorm, authorNorm, *theLoai, *tamTrang",
+  giaSach: "id, createdAt",
+  mucGiaSach: "id, trangThai, capNhatLuc",
+  ghiChep: "id, sachRef, kieu, createdAt",
+  nguoiDung: "id, tenNorm",
+  baiDang: "id, tacGiaId, sachRef, createdAt",
+  theoDoi: "id, nguoiTheoDoi, nguoiDuocTheoDoi",
+  cauLacBo: "id, createdAt",
+});
+
+export { db };
