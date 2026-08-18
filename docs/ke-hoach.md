@@ -66,9 +66,16 @@ Kiểm chứng: 21/21 bước trong Chrome thật cho phần mới, 16/16 bướ
 
 Kiểm chứng: 39/39 test logic, `tsc --noEmit` sạch, lint sạch, build sạch với 16 route, 22/22 bước kiểm chứng đầu-cuối cho phần mới, 21/21 bước của G1 và 16/16 bước của trình đọc vẫn đạt.
 
-### G3 — Ghi chép (chưa làm)
+### G3 — Ghi chép (xong)
 
-Viết trích đoạn, cảm nhận dài và một dòng cảm nhận, có công tắc riêng tư. Trang liệt kê ghi chép, lọc theo sách. Sách để đời trên hồ sơ. Ghi chép công khai chảy vào bảng tin.
+- Ô viết ghi chép ở cuối trang chi tiết sách: ba kiểu (trích đoạn, cảm nhận, một dòng), số trang cho trích đoạn, công tắc riêng tư mặc định bật. Một dòng cảm nhận giới hạn 140 ký tự, quá thì báo lỗi ngay chứ không lưu.
+- `/toi/ghi-chep`: đếm theo kiểu, lọc theo kiểu, theo mức riêng tư và theo từng cuốn sách; đổi mức riêng tư và xoá ngay trên từng thẻ.
+- Sách để đời: đánh dấu ở trang chi tiết sách, hiện thành lưới trên `/toi`, bỏ đánh dấu được ở cả hai nơi.
+- `/toi` thành trang hồ sơ thật: sửa tên và dòng giới thiệu, bốn con số (đang đọc, đã đọc, muốn đọc, số ghi chép), sách để đời, ba ghi chép gần nhất, lối tắt sang thống kê, giá sách và cài đặt.
+- `/cong-dong` thành bảng tin: trộn bài đăng mẫu với ghi chép công khai của người dùng theo một dòng thời gian, thích được bài đăng mẫu, lọc riêng phần của mình. Ghi chép riêng tư bị loại ngay trong hàm trộn nên không màn hình nào hiện nhầm.
+- Logic thuần mới trong `ghiChep.ts`: kiểm tra nội dung, dựng bản ghi, lọc, đếm theo kiểu, trộn bảng tin.
+
+Kiểm chứng: 50/50 test logic, `tsc --noEmit` sạch, lint sạch, build sạch, 24/24 bước kiểm chứng đầu-cuối cho phần mới, và G2 22/22, G1 21/21, trình đọc 16/16 vẫn đạt.
 
 ### G4 — Trang chủ và đồng hồ đọc (chưa làm)
 

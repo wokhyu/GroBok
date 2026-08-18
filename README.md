@@ -37,9 +37,9 @@ npm run build
 
 ```
 src/
-  app/                    # /kham-pha, /sach/[id], /gia-sach, /thu-vien, /doc/[id], /toi/thong-ke, /cai-dat…
+  app/                    # /kham-pha, /sach/[id], /gia-sach, /cong-dong, /toi, /thu-vien, /doc/[id], /cai-dat…
   components/
-    chung/                # BiaSach, TheSach, Chip, TheGhiChep — dùng lại ở nhiều trang
+    chung/                # BiaSach, TheSach, Chip, TheGhiChep, FormGhiChep — dùng lại ở nhiều trang
     khung/                # thanh tab dưới đáy (điện thoại) và thanh bên trái (máy tính)
     library/              # lưới sách, ô tìm kiếm, khung tải file lên
     reader/               # TrinhDocEpub, TrinhDocPdf, bảng typography, thanh nghe sách
@@ -52,7 +52,7 @@ src/
     sachRef.ts            # gom sách tải lên và sách trong danh mục về một hình dạng
     goiY.ts               # chấm điểm gợi ý theo tâm trạng và sở thích, bảng xếp hạng
     giaSach.ts            # trạng thái đọc, đếm theo trạng thái, xếp sách vào giá
-    ghiChep.ts            # tên các kiểu ghi chép và bài đăng
+    ghiChep.ts            # quy tắc ghi chép và hàm trộn bảng tin
     thoiGian.ts           # mô tả mốc thời gian kiểu "3 giờ trước"
     vietnamese.ts         # boDau(), chuanHoaTimKiem(), tachCau()
     tts.ts                # điều khiển speechSynthesis

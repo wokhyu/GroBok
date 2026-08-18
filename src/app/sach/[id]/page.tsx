@@ -4,16 +4,20 @@ import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
 import { BiaSach } from "@/components/chung/BiaSach";
 import { Chip } from "@/components/chung/Chip";
+import { FormGhiChep } from "@/components/chung/FormGhiChep";
 import { TheGhiChep } from "@/components/chung/TheGhiChep";
 import { tenTamTrang, tenTheLoai } from "@/data/theLoai";
-import type {
-  BaiDang,
-  GiaSach,
-  MucGiaSach,
-  NguoiDung,
-  SachDanhMuc,
-  TrangThaiDoc,
+import {
+  TOI,
+  type BaiDang,
+  type GhiChep,
+  type GiaSach,
+  type MucGiaSach,
+  type NguoiDung,
+  type SachDanhMuc,
+  type TrangThaiDoc,
 } from "@/lib/db";
+import { locGhiChep } from "@/lib/ghiChep";
 import { datDiem, datGia, TRANG_THAI } from "@/lib/giaSach";
 import { kho } from "@/lib/repo";
 import { refDanhMuc } from "@/lib/sachRef";
@@ -32,6 +36,8 @@ export default function TrangChiTietSach({
   const [gia, setGia] = useState<GiaSach[]>([]);
   const [baiDang, setBaiDang] = useState<BaiDang[]>([]);
   const [nguoi, setNguoi] = useState<Map<string, NguoiDung>>(new Map());
+  const [ghiChep, setGhiChep] = useState<GhiChep[]>([]);
+  const [toi, setToi] = useState<NguoiDung | undefined>(undefined);
 
   useEffect(() => {
     let huy = false;
@@ -45,15 +51,18 @@ export default function TrangChiTietSach({
           kho.layGiaSach(),
           kho.layBaiDang(),
           kho.layTatCaNguoiDung(),
+          kho.layGhiChep(ref),
         ]),
       )
-      .then(([s, m, g, bd, nd]) => {
+      .then(([s, m, g, bd, nd, gc]) => {
         if (huy) return;
         setSach(s ?? null);
         setMuc(m);
         setGia(g);
         setBaiDang(bd.filter((b) => b.sachRef === ref));
         setNguoi(new Map(nd.map((n) => [n.id, n])));
+        setGhiChep(locGhiChep(gc));
+        setToi(nd.find((n) => n.id === TOI));
       });
     return () => {
       huy = true;
@@ -97,6 +106,31 @@ export default function TrangChiTietSach({
     },
     [muc, ref],
   );
+
+  const luuGhiChep = useCallback(async (gc: GhiChep) => {
+    await kho.themGhiChep(gc);
+    setGhiChep((truoc) => [gc, ...truoc]);
+  }, []);
+
+  const xoaGhiChep = useCallback(async (id: string) => {
+    const chac = window.confirm("Xoá ghi chép này? Không hoàn tác được.");
+    if (!chac) return;
+    await kho.xoaGhiChep(id);
+    setGhiChep((truoc) => truoc.filter((g) => g.id !== id));
+  }, []);
+
+  const doiSachDeDoi = useCallback(async () => {
+    if (!toi) return;
+    const dang = toi.sachDeDoi.includes(ref);
+    const moi: NguoiDung = {
+      ...toi,
+      sachDeDoi: dang
+        ? toi.sachDeDoi.filter((r) => r !== ref)
+        : [...toi.sachDeDoi, ref],
+    };
+    await kho.luuNguoiDung(moi);
+    setToi(moi);
+  }, [toi, ref]);
 
   const doiThich = useCallback(async (baiId: string) => {
     await kho.doiThichBaiDang(baiId);
@@ -214,6 +248,25 @@ export default function TrangChiTietSach({
               ))}
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() => void doiSachDeDoi()}
+            aria-pressed={toi?.sachDeDoi.includes(ref) ?? false}
+            className="mt-4 min-h-[44px] rounded-xl border px-4 text-sm font-medium"
+            style={{
+              borderColor: toi?.sachDeDoi.includes(ref)
+                ? "var(--nhan)"
+                : "var(--vien)",
+              background: toi?.sachDeDoi.includes(ref)
+                ? "var(--nhan-mo)"
+                : "var(--nen-noi)",
+            }}
+          >
+            {toi?.sachDeDoi.includes(ref)
+              ? "💛 Sách để đời"
+              : "🤍 Đánh dấu sách để đời"}
+          </button>
         </div>
       </div>
 
@@ -256,6 +309,51 @@ export default function TrangChiTietSach({
               />
             ))}
           </div>
+        )}
+      </section>
+
+      <section className="mb-8">
+        <h2 className="mb-1 text-lg font-semibold">Ghi chép của bạn</h2>
+        <p className="mb-3 text-sm" style={{ color: "var(--chu-mo)" }}>
+          Chép lại một câu, viết cảm nhận dài, hoặc gói gọn trong một dòng. Mặc
+          định là riêng tư.
+        </p>
+
+        <FormGhiChep sachRef={ref} onLuu={luuGhiChep} />
+
+        {ghiChep.length > 0 && (
+          <ul className="mt-4 flex flex-col gap-3">
+            {ghiChep.map((g) => (
+              <li key={g.id}>
+                <TheGhiChep
+                  tenTacGia="Bạn"
+                  kieu={g.kieu}
+                  noiDung={g.noiDung}
+                  createdAt={g.createdAt}
+                  thich={g.thich}
+                  phuChu={[
+                    g.trang ? `trang ${g.trang}` : null,
+                    g.riengTu ? "🔒 chỉ mình tôi" : "🌏 công khai",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  hanhDong={
+                    <button type="button" onClick={() => void xoaGhiChep(g.id)}>
+                      Xoá
+                    </button>
+                  }
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {ghiChep.length > 0 && (
+          <p className="mt-3 text-sm">
+            <Link href="/toi/ghi-chep" style={{ color: "var(--nhan)" }}>
+              Xem tất cả ghi chép của bạn
+            </Link>
+          </p>
         )}
       </section>
 

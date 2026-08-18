@@ -20,6 +20,8 @@ export function TheGhiChep({
   hrefSach,
   onThich,
   soBinhLuan,
+  phuChu,
+  hanhDong,
 }: {
   tenTacGia: string;
   /** Bỏ trống khi là ghi chép của chính người dùng, khi đó tên không thành liên kết. */
@@ -33,6 +35,10 @@ export function TheGhiChep({
   hrefSach?: string;
   onThich?: () => void;
   soBinhLuan?: number;
+  /** Chữ nhỏ thêm vào cuối dòng đầu, ví dụ "Trang 42" hay "Chỉ mình tôi". */
+  phuChu?: string;
+  /** Nút riêng của từng nơi dùng: đổi mức riêng tư, xoá ghi chép… */
+  hanhDong?: React.ReactNode;
 }) {
   const laTrichDoan = kieu === "trich-doan";
 
@@ -51,6 +57,7 @@ export function TheGhiChep({
         )}
         <span style={{ color: "var(--chu-mo)" }}>
           {nhanKieu(kieu)} · {moTaThoiGian(createdAt)}
+          {phuChu ? ` · ${phuChu}` : ""}
         </span>
       </header>
 
@@ -94,6 +101,7 @@ export function TheGhiChep({
           {daThich ? "♥" : "♡"} {thich}
         </button>
         {soBinhLuan !== undefined && <span>💬 {soBinhLuan}</span>}
+        {hanhDong && <span className="ml-auto flex gap-3">{hanhDong}</span>}
       </footer>
     </article>
   );
