@@ -28,7 +28,7 @@ Lần đầu mở, ứng dụng nạp sẵn một danh mục sách tiếng Việ
 Các lệnh khác:
 
 ```bash
-npm test        # kiểm tra phần logic thuần (chuẩn hoá tiếng Việt, tách câu, streak)
+npm test        # kiểm tra phần logic thuần (chuẩn hoá tiếng Việt, tách câu, streak, gợi ý, giá sách)
 npm run lint
 npm run build
 ```
@@ -37,8 +37,9 @@ npm run build
 
 ```
 src/
-  app/                    # /thu-vien, /doc/[id], /toi/thong-ke, /cai-dat, /kham-pha…
+  app/                    # /kham-pha, /sach/[id], /gia-sach, /thu-vien, /doc/[id], /toi/thong-ke, /cai-dat…
   components/
+    chung/                # BiaSach, TheSach, Chip, TheGhiChep — dùng lại ở nhiều trang
     khung/                # thanh tab dưới đáy (điện thoại) và thanh bên trái (máy tính)
     library/              # lưới sách, ô tìm kiếm, khung tải file lên
     reader/               # TrinhDocEpub, TrinhDocPdf, bảng typography, thanh nghe sách
@@ -49,6 +50,10 @@ src/
     repo/                 # lớp truy cập dữ liệu (xem phần dưới)
     seed.ts               # nạp dữ liệu mẫu lần đầu mở app
     sachRef.ts            # gom sách tải lên và sách trong danh mục về một hình dạng
+    goiY.ts               # chấm điểm gợi ý theo tâm trạng và sở thích, bảng xếp hạng
+    giaSach.ts            # trạng thái đọc, đếm theo trạng thái, xếp sách vào giá
+    ghiChep.ts            # tên các kiểu ghi chép và bài đăng
+    thoiGian.ts           # mô tả mốc thời gian kiểu "3 giờ trước"
     vietnamese.ts         # boDau(), chuanHoaTimKiem(), tachCau()
     tts.ts                # điều khiển speechSynthesis
     stats.ts              # gộp phiên đọc theo ngày, tính streak

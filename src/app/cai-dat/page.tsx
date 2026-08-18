@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Chip } from "@/components/chung/Chip";
+import { THE_LOAI } from "@/data/theLoai";
 import { useSettings } from "@/hooks/useSettings";
 import { db } from "@/lib/db";
 import { kho } from "@/lib/repo";
@@ -75,6 +77,29 @@ export default function TrangCaiDat() {
         </label>
         <p className="mt-2 text-xs" style={{ color: "var(--chu-mo)" }}>
           Một ngày được tính vào chuỗi khi bạn đọc từ 1 phút trở lên.
+        </p>
+      </Muc>
+
+      <Muc tieuDe="Thể loại quan tâm">
+        <div className="flex flex-wrap gap-2">
+          {THE_LOAI.map((t) => (
+            <Chip
+              key={t.ma}
+              nhan={`${t.bieuTuong} ${t.nhan}`}
+              chon={caiDat.interests.includes(t.ma)}
+              onClick={() =>
+                capNhat({
+                  interests: caiDat.interests.includes(t.ma)
+                    ? caiDat.interests.filter((m) => m !== t.ma)
+                    : [...caiDat.interests, t.ma],
+                })
+              }
+            />
+          ))}
+        </div>
+        <p className="mt-3 text-xs" style={{ color: "var(--chu-mo)" }}>
+          Chọn thể loại bạn hay đọc, phần gợi ý ở trang khám phá sẽ bám theo đó.
+          Không chọn gì cũng được, khi ấy gợi ý đi theo mức phổ biến.
         </p>
       </Muc>
 

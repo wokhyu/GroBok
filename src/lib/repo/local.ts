@@ -1,4 +1,5 @@
 import { CAI_DAT_MAC_DINH, db, TOI, type Settings } from "@/lib/db";
+import { chuyenTrangThai } from "@/lib/giaSach";
 import { chuaKhongDau } from "@/lib/vietnamese";
 import type { KhoDuLieu } from "./types";
 
@@ -135,20 +136,8 @@ export const khoLocal: KhoDuLieu = {
   },
 
   async doiTrangThaiDoc(ref, trangThai) {
-    const bayGio = Date.now();
     const cu = await db.mucGiaSach.get(ref);
-    await db.mucGiaSach.put({
-      id: ref,
-      giaIds: cu?.giaIds ?? [],
-      diem: cu?.diem,
-      // Mốc bắt đầu ghi lần đầu chuyển sang "đang đọc" và giữ nguyên sau đó,
-      // để đọc lại lần hai không xoá mất lịch sử lần đầu.
-      batDauLuc:
-        cu?.batDauLuc ?? (trangThai === "dang-doc" || trangThai === "da-doc" ? bayGio : undefined),
-      ketThucLuc: trangThai === "da-doc" ? (cu?.ketThucLuc ?? bayGio) : undefined,
-      trangThai,
-      capNhatLuc: bayGio,
-    });
+    await db.mucGiaSach.put(chuyenTrangThai(cu, ref, trangThai, Date.now()));
   },
 
   async boKhoiGiaSach(ref) {

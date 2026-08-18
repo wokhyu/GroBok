@@ -53,9 +53,18 @@ Kiểm chứng: `tsc --noEmit` sạch, lint sạch, build sạch, 15/15 test log
 
 Kiểm chứng: 21/21 bước trong Chrome thật cho phần mới, 16/16 bước cũ của trình đọc vẫn đạt, build và lint sạch.
 
-### G2 — Sách và giá sách (chưa làm)
+### G2 — Sách và giá sách (xong)
 
-Trang khám phá với ô tìm không dấu và chip thể loại. Trang chi tiết sách: mô tả, điểm đánh giá, nút thêm vào giá và đổi trạng thái đọc, cảm nhận của mọi người. Trang giá sách với ba trạng thái và giá tự tạo. Tách component ảnh bìa thành bản dùng chung cho cả hai nguồn sách.
+- `/kham-pha`: ô tìm không dấu chạy trên cả tên sách lẫn tên tác giả, chip lọc thể loại, và khi chưa lọc gì thì hiện ba khối "Gợi ý cho bạn", "Đang thấy thế nào?", "Nhiều người đọc".
+- `/kham-pha/tam-trang`: chọn tâm trạng bằng chip hoặc vào thẳng bằng liên kết có tham số, ra danh sách gợi ý đã chấm điểm.
+- `/sach/[id]`: bìa sinh từ tên sách, mô tả, điểm trung bình, ba nút trạng thái đọc (bấm lại nút đang bật thì bỏ khỏi giá sách), chấm sao 1–5, xếp vào giá tự tạo, và cảm nhận của người khác kèm dòng nói rõ đây là dữ liệu mẫu.
+- `/gia-sach`: ba trạng thái kèm số đếm, lưới sách, danh sách giá tự tạo có số cuốn, tạo giá mới và xoá giá. `/gia-sach/[id]` liệt kê một giá và cho bỏ sách khỏi giá mà vẫn giữ trạng thái đọc.
+- Component dùng chung trong `src/components/chung/`: `BiaSach` (nhận `{ title, author, cover? }` thay vì nguyên bản ghi sách), `TheSach`, `Chip`, `TheGhiChep`.
+- Logic thuần mới: `goiY.ts` (chấm điểm, gợi ý, bảng xếp hạng) và `giaSach.ts` (nhãn trạng thái, đếm, chuyển trạng thái, xếp giá, chấm điểm), cùng `thoiGian.ts` và `ghiChep.ts` cho phần hiển thị.
+- Thêm mục "Thể loại quan tâm" vào `/cai-dat` để phần gợi ý bám theo sở thích.
+- Sửa một lỗi thật: các trang mới đọc danh mục trong lúc dữ liệu mẫu còn đang nạp nên lần mở đầu tiên ra danh sách rỗng và đứng im. Nay mọi trang đều đợi `napDuLieuMau()` xong mới đọc.
+
+Kiểm chứng: 39/39 test logic, `tsc --noEmit` sạch, lint sạch, build sạch với 16 route, 22/22 bước kiểm chứng đầu-cuối cho phần mới, 21/21 bước của G1 và 16/16 bước của trình đọc vẫn đạt.
 
 ### G3 — Ghi chép (chưa làm)
 
@@ -77,10 +86,10 @@ Trang cá nhân gộp thống kê, chuỗi ngày đọc, sách để đời, ghi
 
 Đặt trong `src/lib/`, không chạm React, kiểm thử bằng `node --test` như các file đã có trong `tests/`. Đây là phần dễ sai nhất và kiểm thử được mà không cần trình duyệt.
 
-- `goiY.ts` — chấm điểm sách theo tâm trạng và sở thích, loại sách đã đọc, có yếu tố ngẫu nhiên ổn định theo ngày để danh sách không đứng im.
-- `giaSach.ts` — đếm theo trạng thái, chuyển trạng thái, lọc trùng khi thêm sách đã có.
-- `nguoiCungGu.ts` — độ tương đồng giữa hai giá sách theo hệ số Jaccard, tìm người đọc chung một cuốn.
-- `nhanXetThoiQuen.ts` — nhận dữ liệu phiên đọc đã gộp theo ngày, trả một câu nhận xét về thói quen.
+- `goiY.ts` (xong) — chấm điểm sách theo tâm trạng và sở thích, loại sách đã đọc, có yếu tố ngẫu nhiên ổn định theo ngày để danh sách không đứng im.
+- `giaSach.ts` (xong) — đếm theo trạng thái, chuyển trạng thái, xếp sách vào giá tự tạo và chấm điểm.
+- `nguoiCungGu.ts` (chưa làm) — độ tương đồng giữa hai giá sách theo hệ số Jaccard, tìm người đọc chung một cuốn.
+- `nhanXetThoiQuen.ts` (chưa làm) — nhận dữ liệu phiên đọc đã gộp theo ngày, trả một câu nhận xét về thói quen.
 
 ## Rủi ro đang theo dõi
 

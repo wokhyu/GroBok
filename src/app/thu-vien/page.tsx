@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { BiaSach } from "@/components/library/BiaSach";
+import { BiaSach } from "@/components/chung/BiaSach";
 import { KhungTaiLen } from "@/components/library/KhungTaiLen";
 import type { Book, Progress } from "@/lib/db";
 import { kho } from "@/lib/repo";
@@ -123,7 +123,11 @@ export default function TrangThuVien() {
                       className="relative aspect-[2/3] overflow-hidden rounded-lg shadow-sm ring-1"
                       style={{ ["--tw-ring-color" as string]: "var(--vien)" }}
                     >
-                      <BiaSach sach={sach} />
+                      <BiaSach
+                        title={sach.title}
+                        author={sach.author}
+                        cover={sach.cover}
+                      />
 
                       {phanTram > 0 && (
                         <div

@@ -1,14 +1,25 @@
 "use client";
 
 import { useBlobUrl } from "@/hooks/useBlobUrl";
-import type { Book } from "@/lib/db";
 
 /**
- * Ảnh bìa sách. Sách không có bìa thì dựng bìa chữ từ tiêu đề — đỡ hơn hẳn một
- * ô xám trống, và vẫn phân biệt được các cuốn với nhau nhờ màu sinh từ tên sách.
+ * Ảnh bìa sách, dùng chung cho cả file người dùng tải lên lẫn sách trong danh
+ * mục dựng sẵn — nên nhận từng trường rời chứ không nhận nguyên bản ghi `Book`.
+ *
+ * Sách không có bìa thì dựng bìa chữ từ tiêu đề: đỡ hơn hẳn một ô xám trống, và
+ * vẫn phân biệt được các cuốn với nhau nhờ màu sinh từ chính tên sách. Danh mục
+ * dựng sẵn không kèm ảnh nào nên gần như toàn bộ sẽ đi lối này.
  */
-export function BiaSach({ sach }: { sach: Book }) {
-  const url = useBlobUrl(sach.cover);
+export function BiaSach({
+  title,
+  author,
+  cover,
+}: {
+  title: string;
+  author?: string;
+  cover?: Blob;
+}) {
+  const url = useBlobUrl(cover);
 
   if (url) {
     return (
@@ -22,7 +33,7 @@ export function BiaSach({ sach }: { sach: Book }) {
     );
   }
 
-  const mau = mauTuChuoi(sach.title);
+  const mau = mauTuChuoi(title);
 
   return (
     <div
@@ -31,12 +42,10 @@ export function BiaSach({ sach }: { sach: Book }) {
       aria-hidden
     >
       <span className="font-serif text-sm leading-snug font-semibold line-clamp-4">
-        {sach.title}
+        {title}
       </span>
-      {sach.author && (
-        <span className="text-[11px] opacity-75 line-clamp-1">
-          {sach.author}
-        </span>
+      {author && (
+        <span className="text-[11px] opacity-75 line-clamp-1">{author}</span>
       )}
     </div>
   );
