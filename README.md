@@ -28,7 +28,7 @@ Lần đầu mở, ứng dụng nạp sẵn một danh mục sách tiếng Việ
 Các lệnh khác:
 
 ```bash
-npm test        # kiểm tra phần logic thuần (chuẩn hoá tiếng Việt, tách câu, streak, gợi ý, giá sách, ghi chép, đồng hồ đọc)
+npm test        # kiểm tra phần logic thuần (chuẩn hoá tiếng Việt, tách câu, streak, gợi ý, giá sách, ghi chép, đồng hồ đọc, người hợp gu)
 npm run lint
 npm run build
 ```
@@ -37,7 +37,7 @@ npm run build
 
 ```
 src/
-  app/                    # /, /dong-ho, /kham-pha, /sach/[id], /gia-sach, /cong-dong, /toi, /thu-vien, /doc/[id], /cai-dat…
+  app/                    # /, /dong-ho, /kham-pha, /sach/[id], /gia-sach, /cong-dong, /cong-dong/clb, /nguoi-dung/[id], /toi, /thu-vien, /doc/[id], /cai-dat…
   components/
     chung/                # BiaSach, TheSach, Chip, TheGhiChep, FormGhiChep — dùng lại ở nhiều trang
     khung/                # thanh tab dưới đáy (điện thoại) và thanh bên trái (máy tính)
@@ -55,6 +55,7 @@ src/
     ghiChep.ts            # quy tắc ghi chép và hàm trộn bảng tin
     dongHo.ts             # đếm ngược, cộng dồn thời gian chạy, dựng bản ghi phiên đọc
     trangChu.ts           # lời chào theo giờ, tâm trạng gợi ý, sách đang đọc dở
+    nguoiCungGu.ts        # độ trùng giá sách, gợi ý người hợp gu, người đọc chung một cuốn
     thoiGian.ts           # mô tả mốc thời gian kiểu "3 giờ trước"
     vietnamese.ts         # boDau(), chuanHoaTimKiem(), tachCau()
     tts.ts                # điều khiển speechSynthesis

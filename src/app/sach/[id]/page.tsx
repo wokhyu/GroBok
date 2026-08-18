@@ -19,6 +19,7 @@ import {
 } from "@/lib/db";
 import { locGhiChep } from "@/lib/ghiChep";
 import { datDiem, datGia, TRANG_THAI } from "@/lib/giaSach";
+import { nguoiDocChungSach } from "@/lib/nguoiCungGu";
 import { kho } from "@/lib/repo";
 import { refDanhMuc } from "@/lib/sachRef";
 import { napDuLieuMau } from "@/lib/seed";
@@ -38,6 +39,7 @@ export default function TrangChiTietSach({
   const [nguoi, setNguoi] = useState<Map<string, NguoiDung>>(new Map());
   const [ghiChep, setGhiChep] = useState<GhiChep[]>([]);
   const [toi, setToi] = useState<NguoiDung | undefined>(undefined);
+  const [docChung, setDocChung] = useState<NguoiDung[]>([]);
 
   useEffect(() => {
     let huy = false;
@@ -63,6 +65,7 @@ export default function TrangChiTietSach({
         setNguoi(new Map(nd.map((n) => [n.id, n])));
         setGhiChep(locGhiChep(gc));
         setToi(nd.find((n) => n.id === TOI));
+        setDocChung(nguoiDocChungSach(ref, nd));
       });
     return () => {
       huy = true;
@@ -356,6 +359,24 @@ export default function TrangChiTietSach({
           </p>
         )}
       </section>
+
+      {docChung.length > 0 && (
+        <section className="mb-8">
+          <h2 className="mb-1 text-lg font-semibold">Ai cũng đang đọc cuốn này</h2>
+          <p className="mb-3 text-sm" style={{ color: "var(--chu-mo)" }}>
+            Những người đọc mẫu có cuốn này trên giá của họ.
+          </p>
+          <ul className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
+            {docChung.map((n) => (
+              <li key={n.id}>
+                <Link href={`/nguoi-dung/${n.id}`} style={{ color: "var(--nhan)" }}>
+                  {n.ten}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="mb-8">
         <h2 className="mb-1 text-lg font-semibold">Cảm nhận của mọi người</h2>

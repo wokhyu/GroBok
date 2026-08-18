@@ -97,6 +97,7 @@ export interface KhoDuLieu {
   layCauLacBo(): Promise<CauLacBo[]>;
   layMotCauLacBo(id: string): Promise<CauLacBo | undefined>;
   datThamGiaCauLacBo(id: string, thamGia: boolean): Promise<void>;
+  themThaoLuan(clbId: string, bl: BinhLuan): Promise<void>;
 
   /** Xoá sạch dữ liệu mẫu để nạp lại từ đầu. Không đụng tới sách người dùng tải lên. */
   xoaDuLieuMau(): Promise<void>;

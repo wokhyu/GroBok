@@ -50,6 +50,8 @@ async function chay(): Promise<void> {
     gioiThieu: n.gioiThieu,
     soThich: n.soThich,
     sachDeDoi: n.sachDeDoi.map(refDanhMuc),
+    dangDoc: n.dangDoc.map(refDanhMuc),
+    daDoc: n.daDoc.map(refDanhMuc),
   }));
 
   // Bản ghi của chính người dùng. Tên và giới thiệu sửa được ở trang hồ sơ.
@@ -60,6 +62,8 @@ async function chay(): Promise<void> {
     gioiThieu: "",
     soThich: [],
     sachDeDoi: [],
+    dangDoc: [],
+    daDoc: [],
     laToi: true,
   });
 
@@ -86,6 +90,12 @@ async function chay(): Promise<void> {
     sachRef: c.sachId ? refDanhMuc(c.sachId) : undefined,
     lich: c.lich,
     thanhVienIds: c.thanhVienIds,
+    thaoLuan: (c.thaoLuan ?? []).map((t, i) => ({
+      id: `${c.id}-t${i}`,
+      tacGiaId: t.tacGiaId,
+      noiDung: t.noiDung,
+      createdAt: bayGio - t.phutTruoc * 60_000,
+    })),
     createdAt: bayGio,
   }));
 

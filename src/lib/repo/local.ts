@@ -245,6 +245,12 @@ export const khoLocal: KhoDuLieu = {
     await db.cauLacBo.update(id, { daThamGia: thamGia, thanhVienIds });
   },
 
+  async themThaoLuan(clbId, bl) {
+    const clb = await db.cauLacBo.get(clbId);
+    if (!clb) return;
+    await db.cauLacBo.update(clbId, { thaoLuan: [...(clb.thaoLuan ?? []), bl] });
+  },
+
   async xoaDuLieuMau() {
     await db.transaction(
       "rw",

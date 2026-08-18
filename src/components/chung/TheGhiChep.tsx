@@ -20,8 +20,10 @@ export function TheGhiChep({
   hrefSach,
   onThich,
   soBinhLuan,
+  onBinhLuan,
   phuChu,
   hanhDong,
+  duoi,
 }: {
   tenTacGia: string;
   /** Bỏ trống khi là ghi chép của chính người dùng, khi đó tên không thành liên kết. */
@@ -35,10 +37,14 @@ export function TheGhiChep({
   hrefSach?: string;
   onThich?: () => void;
   soBinhLuan?: number;
+  /** Có thì phần đếm bình luận thành nút mở luồng bình luận. */
+  onBinhLuan?: () => void;
   /** Chữ nhỏ thêm vào cuối dòng đầu, ví dụ "Trang 42" hay "Chỉ mình tôi". */
   phuChu?: string;
   /** Nút riêng của từng nơi dùng: đổi mức riêng tư, xoá ghi chép… */
   hanhDong?: React.ReactNode;
+  /** Khối gắn thêm dưới chân thẻ, ví dụ luồng bình luận đang mở. */
+  duoi?: React.ReactNode;
 }) {
   const laTrichDoan = kieu === "trich-doan";
 
@@ -100,9 +106,18 @@ export function TheGhiChep({
         >
           {daThich ? "♥" : "♡"} {thich}
         </button>
-        {soBinhLuan !== undefined && <span>💬 {soBinhLuan}</span>}
+        {soBinhLuan !== undefined &&
+          (onBinhLuan ? (
+            <button type="button" onClick={onBinhLuan} className="min-h-[32px]">
+              💬 {soBinhLuan}
+            </button>
+          ) : (
+            <span>💬 {soBinhLuan}</span>
+          ))}
         {hanhDong && <span className="ml-auto flex gap-3">{hanhDong}</span>}
       </footer>
+
+      {duoi}
     </article>
   );
 }

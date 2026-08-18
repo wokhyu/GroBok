@@ -88,9 +88,18 @@ Kiểm chứng: 50/50 test logic, `tsc --noEmit` sạch, lint sạch, build sạ
 
 Kiểm chứng: 64/64 test logic, `tsc --noEmit` sạch, lint sạch, build sạch với 15 route, 22/22 bước kiểm chứng đầu-cuối cho phần mới, và G3 24/24, G2 22/22, G1 21/21, trình đọc 16/16 vẫn đạt.
 
-### G5 — Cộng đồng (chưa làm)
+### G5 — Cộng đồng (xong)
 
-Bảng tin trộn bài đăng mẫu với ghi chép công khai của người dùng, thích và bình luận lưu local. Câu lạc bộ: danh sách, chi tiết, tham gia, thảo luận. Hồ sơ người khác, theo dõi, gợi ý người cùng gu.
+- Bình luận ngay trên bảng tin: bấm số bình luận thì mở luồng dưới thẻ, viết và gửi được, lưu thẳng vào bài đăng trong máy.
+- Ba mức lọc bảng tin: tất cả, chỉ người đang theo dõi, và riêng ghi chép công khai của mình.
+- "Có thể bạn hợp gu": xếp người theo số sách trùng và thể loại trùng với giá sách của mình, bỏ qua người đã theo dõi, theo dõi được ngay tại chỗ.
+- `/nguoi-dung/[id]`: hồ sơ người khác với số người theo dõi, dòng giới thiệu, thể loại quan tâm, ba giá sách (đang đọc, đã đọc, sách để đời) và bài đã đăng. Nút theo dõi bật tắt được. Mở hồ sơ của chính mình thì chuyển về `/toi`.
+- Trang chi tiết sách thêm mục "Ai cũng đang đọc cuốn này", dẫn sang hồ sơ từng người.
+- `/cong-dong/clb` và `/cong-dong/clb/[id]`: sáu câu lạc bộ mẫu, xin vào và rời được, thảo luận có sẵn vài lời của người dùng mẫu, vào nhóm rồi mới góp lời được và lời của mình lưu lại trong máy.
+- Người dùng mẫu nay có giá sách riêng (`dangDoc`, `daDoc`) và câu lạc bộ có sẵn lời thảo luận, nên phần cộng đồng không còn trống trơn ở lần mở đầu tiên.
+- Logic thuần mới trong `nguoiCungGu.ts`: hệ số Jaccard, gộp giá sách của một người, chấm điểm hợp gu theo sách và sở thích, tìm người đọc chung một cuốn.
+
+Kiểm chứng: 74/74 test logic, `tsc --noEmit` sạch, lint sạch, build sạch với 18 route, 26/26 bước kiểm chứng đầu-cuối cho phần mới, và G4 22/22, G3 24/24, G2 22/22, G1 21/21, trình đọc 16/16 vẫn đạt.
 
 ### G6 — Hồ sơ và hoàn thiện (chưa làm)
 

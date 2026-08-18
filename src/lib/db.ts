@@ -119,6 +119,10 @@ export interface NguoiDung {
   gioiThieu: string;
   soThich: string[];
   sachDeDoi: SachRef[];
+  /** Sách người này đang đọc và đã đọc. Dùng để tìm người cùng gu và người
+   * đang đọc chung một cuốn; người dùng thật thì lấy từ bảng `mucGiaSach`. */
+  dangDoc?: SachRef[];
+  daDoc?: SachRef[];
   /** Đúng với đúng một bản ghi: chính người đang dùng máy. */
   laToi?: boolean;
 }
@@ -159,6 +163,8 @@ export interface CauLacBo {
   lich: string;
   thanhVienIds: string[];
   daThamGia?: boolean;
+  /** Vài lời trao đổi trong nhóm. Người dùng góp thêm được, lưu ngay tại máy. */
+  thaoLuan: BinhLuan[];
   createdAt: number;
 }
 
