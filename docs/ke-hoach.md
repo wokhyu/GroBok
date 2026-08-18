@@ -77,9 +77,16 @@ Kiểm chứng: 39/39 test logic, `tsc --noEmit` sạch, lint sạch, build sạ
 
 Kiểm chứng: 50/50 test logic, `tsc --noEmit` sạch, lint sạch, build sạch, 24/24 bước kiểm chứng đầu-cuối cho phần mới, và G2 22/22, G1 21/21, trình đọc 16/16 vẫn đạt.
 
-### G4 — Trang chủ và đồng hồ đọc (chưa làm)
+### G4 — Trang chủ và đồng hồ đọc (xong)
 
-Trang chủ ghép các khối: sách đang đọc dở, tiến độ mục tiêu hôm nay, gợi ý theo tâm trạng, vài bài mới từ cộng đồng. Đồng hồ đọc tập trung 10/15/25 phút, đếm ngược toàn màn hình, xong thì ghi vào bảng phiên đọc nên thống kê nhận ngay. Màn hình chọn sở thích lần đầu mở ứng dụng.
+- Màn hình chào lần đầu ngay trên `/`: chọn thể loại quan tâm, lưu vào `interests` và bật `daOnboard` nên lần mở sau vào thẳng trang chủ. Bỏ qua cũng được, đổi lại ở `/cai-dat`.
+- `/` thành trang chủ thật: lời chào theo giờ, một dòng nói rõ chuỗi ngày đọc và thời gian hôm nay, vòng mục tiêu tái dùng `VongMucTieu`, lối tắt sang đồng hồ, lưới sách đang đọc dở, ba chip tâm trạng chọn theo giờ trong ngày, ba bài mới nhất từ bảng tin.
+- `/dong-ho`: chọn 10/15/25/45 phút, đếm ngược vòng tròn, tạm dừng và chạy tiếp không mất thời gian đã đọc, kết thúc sớm vẫn ghi phần đã đọc, gắn được với cuốn đang đọc. Hết giờ thì tự ghi phiên và báo lại số phút.
+- Phiên đọc ghi qua đúng bảng `sessions` cũ nên `/toi/thong-ke` nhận ngay, không cần đường dữ liệu riêng.
+- Logic thuần mới: `dongHo.ts` (định dạng đồng hồ, cộng dồn thời gian chạy, dựng bản ghi phiên đọc) và `trangChu.ts` (lời chào, tâm trạng theo giờ, xếp sách đang đọc dở).
+- Hai chỗ dễ sai đã chặn bằng test: đồng hồ tính theo mốc thời gian thật nên tab bị treo hay đồng hồ máy bị chỉnh lùi cũng không đếm sai, và chạy chưa tới một giây thì không ghi phiên rác.
+
+Kiểm chứng: 64/64 test logic, `tsc --noEmit` sạch, lint sạch, build sạch với 15 route, 22/22 bước kiểm chứng đầu-cuối cho phần mới, và G3 24/24, G2 22/22, G1 21/21, trình đọc 16/16 vẫn đạt.
 
 ### G5 — Cộng đồng (chưa làm)
 
