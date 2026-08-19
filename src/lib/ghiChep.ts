@@ -6,13 +6,14 @@
  */
 import type { BaiDang, GhiChep, KieuGhiChep, SachRef } from "@/lib/db";
 
-export type KieuBaiDang = KieuGhiChep | "chia-se";
+export type KieuBaiDang = KieuGhiChep | "chia-se" | "hoi-sach";
 
 const NHAN: Record<KieuBaiDang, string> = {
   "trich-doan": "Trích đoạn",
   "cam-nhan": "Cảm nhận",
   "mot-dong": "Một dòng",
   "chia-se": "Chia sẻ",
+  "hoi-sach": "Xin gợi ý sách",
 };
 
 export function nhanKieu(kieu: KieuBaiDang): string {
@@ -72,6 +73,7 @@ export function taoGhiChep({
   trang,
   riengTu,
   bayGio,
+  daDangId,
 }: {
   id: string;
   sachRef: SachRef;
@@ -80,6 +82,7 @@ export function taoGhiChep({
   trang?: number;
   riengTu: boolean;
   bayGio: number;
+  daDangId?: string;
 }): GhiChep {
   return {
     id,
@@ -92,6 +95,7 @@ export function taoGhiChep({
     riengTu,
     createdAt: bayGio,
     thich: 0,
+    daDangId,
   };
 }
 
@@ -137,6 +141,10 @@ export interface MucBangTin {
   thich: number;
   daThich?: boolean;
   soBinhLuan: number;
+  /** Id trong bảng `anh`. */
+  anhIds?: string[];
+  /** Chấm sao kèm bài, 1..5. */
+  diem?: number;
 }
 
 /**
@@ -161,10 +169,14 @@ export function tronBangTin(
     thich: b.thich,
     daThich: b.daThich,
     soBinhLuan: b.binhLuan.length,
+    anhIds: b.anhIds,
+    diem: b.diem,
   }));
 
   const tuGhiChep: MucBangTin[] = ghiChep
-    .filter((g) => !g.riengTu)
+    // `daDangId` nghĩa là ghi chép này đã có một bài đăng sinh đôi ở trang viết
+    // bài; giữ cả hai thì bảng tin hiện trùng đúng một nội dung hai lần.
+    .filter((g) => !g.riengTu && !g.daDangId)
     .map((g) => ({
       id: g.id,
       nguon: "ghi-chep",

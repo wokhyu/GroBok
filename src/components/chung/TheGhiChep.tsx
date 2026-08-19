@@ -1,16 +1,26 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import { Avatar } from "@/components/chung/Avatar";
+import { LuoiAnh } from "@/components/chung/LuoiAnh";
+import { TheSachNhung } from "@/components/chung/TheSachNhung";
+import { catNoiDung } from "@/lib/baiDang";
 import { nhanKieu, type KieuBaiDang } from "@/lib/ghiChep";
+import type { SachHienThi } from "@/lib/sachRef";
 import { moTaThoiGian } from "@/lib/thoiGian";
 
 /**
- * Một thẻ cảm nhận: dùng cho bảng tin cộng đồng, trang chi tiết sách và trang
- * ghi chép cá nhân — cả ba đều hiện cùng một thứ nên không tách ra ba kiểu.
+ * Một thẻ bài trên bảng tin: dùng cho cộng đồng, trang chi tiết sách, câu lạc bộ
+ * và trang ghi chép cá nhân — cả bốn đều hiện cùng một thứ nên không tách kiểu.
+ *
+ * Bố cục theo lối mạng xã hội: ảnh đại diện bên trái, tên và mốc thời gian ở
+ * đầu, thân bài, rồi tới ảnh, thẻ sách và hàng thích/bình luận dưới chân.
  */
 export function TheGhiChep({
   tenTacGia,
   tacGiaId,
+  anhTacGia,
   kieu,
   noiDung,
   createdAt,
@@ -18,23 +28,34 @@ export function TheGhiChep({
   daThich,
   tenSach,
   hrefSach,
+  sachNhung,
+  diem,
+  anhIds,
   onThich,
   soBinhLuan,
   onBinhLuan,
   phuChu,
   hanhDong,
+  gocPhai,
   duoi,
 }: {
   tenTacGia: string;
   /** Bỏ trống khi là ghi chép của chính người dùng, khi đó tên không thành liên kết. */
   tacGiaId?: string;
+  anhTacGia?: Blob;
   kieu: KieuBaiDang;
   noiDung: string;
   createdAt: number;
   thich: number;
   daThich?: boolean;
+  /** Cách nhắc sách gọn nhất, chỉ một dòng chữ. Dùng khi chưa tải được cả cuốn. */
   tenSach?: string;
   hrefSach?: string;
+  /** Có thì vẽ thẻ sách đầy đủ (bìa, tác giả, sao) thay cho dòng `tenSach`. */
+  sachNhung?: SachHienThi;
+  /** Chấm sao kèm bài, 1..5. Chỉ hiện khi có `sachNhung`. */
+  diem?: number;
+  anhIds?: string[];
   onThich?: () => void;
   soBinhLuan?: number;
   /** Có thì phần đếm bình luận thành nút mở luồng bình luận. */
@@ -43,31 +64,53 @@ export function TheGhiChep({
   phuChu?: string;
   /** Nút riêng của từng nơi dùng: đổi mức riêng tư, xoá ghi chép… */
   hanhDong?: React.ReactNode;
+  /** Khối nằm sát mép phải hàng đầu, thường là nút theo dõi. */
+  gocPhai?: React.ReactNode;
   /** Khối gắn thêm dưới chân thẻ, ví dụ luồng bình luận đang mở. */
   duoi?: React.ReactNode;
 }) {
+  const [moRong, setMoRong] = useState(false);
   const laTrichDoan = kieu === "trich-doan";
+
+  // Trích đoạn thường ngắn và là chữ đáng đọc trọn vẹn, nên không cắt.
+  const cat = laTrichDoan || moRong ? null : catNoiDung(noiDung);
+  const chuHien = cat?.chu ?? noiDung;
 
   return (
     <article
       className="rounded-xl border p-4"
       style={{ borderColor: "var(--vien)", background: "var(--nen-noi)" }}
     >
-      <header className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+      <header className="mb-3 flex items-start gap-3">
         {tacGiaId ? (
-          <Link href={`/nguoi-dung/${tacGiaId}`} className="font-semibold">
-            {tenTacGia}
+          <Link href={`/nguoi-dung/${tacGiaId}`} className="shrink-0">
+            <Avatar ten={tenTacGia} anh={anhTacGia} />
           </Link>
         ) : (
-          <span className="font-semibold">{tenTacGia}</span>
+          <Avatar ten={tenTacGia} anh={anhTacGia} />
         )}
-        <span style={{ color: "var(--chu-mo)" }}>
-          {nhanKieu(kieu)} · {moTaThoiGian(createdAt)}
-          {phuChu ? ` · ${phuChu}` : ""}
-        </span>
+
+        <div className="min-w-0 flex-1">
+          {tacGiaId ? (
+            <Link
+              href={`/nguoi-dung/${tacGiaId}`}
+              className="block truncate font-semibold"
+            >
+              {tenTacGia}
+            </Link>
+          ) : (
+            <span className="block truncate font-semibold">{tenTacGia}</span>
+          )}
+          <p className="truncate text-xs" style={{ color: "var(--chu-mo)" }}>
+            {nhanKieu(kieu)} · {moTaThoiGian(createdAt)}
+            {phuChu ? ` · ${phuChu}` : ""}
+          </p>
+        </div>
+
+        {gocPhai && <div className="shrink-0">{gocPhai}</div>}
       </header>
 
-      {tenSach && (
+      {!sachNhung && tenSach && (
         <p className="mb-2 text-sm">
           {hrefSach ? (
             <Link href={hrefSach} style={{ color: "var(--nhan)" }}>
@@ -89,8 +132,26 @@ export function TheGhiChep({
           {noiDung}
         </blockquote>
       ) : (
-        <p className="whitespace-pre-line">{noiDung}</p>
+        <p className="whitespace-pre-line">
+          {chuHien}
+          {cat?.conNua && (
+            <>
+              {"… "}
+              <button
+                type="button"
+                onClick={() => setMoRong(true)}
+                style={{ color: "var(--chu-mo)" }}
+              >
+                xem thêm
+              </button>
+            </>
+          )}
+        </p>
       )}
+
+      {anhIds && anhIds.length > 0 && <LuoiAnh anhIds={anhIds} />}
+
+      {sachNhung && <TheSachNhung sach={sachNhung} diem={diem} />}
 
       <footer
         className="mt-3 flex items-center gap-4 text-sm"
@@ -101,14 +162,14 @@ export function TheGhiChep({
           onClick={onThich}
           disabled={!onThich}
           aria-pressed={daThich}
-          className="min-h-[32px]"
+          className="-mx-2 min-h-11 px-2"
           style={{ color: daThich ? "var(--nhan)" : "var(--chu-mo)" }}
         >
           {daThich ? "♥" : "♡"} {thich}
         </button>
         {soBinhLuan !== undefined &&
           (onBinhLuan ? (
-            <button type="button" onClick={onBinhLuan} className="min-h-[32px]">
+            <button type="button" onClick={onBinhLuan} className="-mx-2 min-h-11 px-2">
               💬 {soBinhLuan}
             </button>
           ) : (

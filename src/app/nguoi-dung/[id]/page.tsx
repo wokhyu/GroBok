@@ -97,7 +97,7 @@ export default function TrangNguoiDung({
     <div className="mx-auto max-w-3xl px-4 py-8">
       <Link
         href="/cong-dong"
-        className="mb-4 inline-block text-sm"
+        className="mb-4 inline-flex min-h-11 items-center text-sm"
         style={{ color: "var(--nhan)" }}
       >
         ← Bảng tin

@@ -1,4 +1,4 @@
-import { CAI_DAT_MAC_DINH, db, TOI, type Settings } from "@/lib/db";
+import { CAI_DAT_MAC_DINH, db, TOI, type Anh, type Settings } from "@/lib/db";
 import { chuyenTrangThai } from "@/lib/giaSach";
 import { chuaKhongDau } from "@/lib/vietnamese";
 import type { KhoDuLieu } from "./types";
@@ -33,6 +33,13 @@ export const khoLocal: KhoDuLieu = {
 
   async danhDauVuaMo(id) {
     await db.books.update(id, { lastOpenedAt: Date.now() });
+  },
+
+  async datChiaSeSach(id, chiaSe) {
+    await db.books.update(id, {
+      chiaSeNhom: chiaSe,
+      nguoiTaiLenId: chiaSe ? TOI : undefined,
+    });
   },
 
   async luuTienDo(tienDo) {
@@ -195,8 +202,12 @@ export const khoLocal: KhoDuLieu = {
   },
 
   async layBaiDang(gioiHan) {
-    const q = db.baiDang.orderBy("createdAt").reverse();
-    return gioiHan ? q.limit(gioiHan).toArray() : q.toArray();
+    // Bài đăng trong câu lạc bộ chỉ hiện ở trang câu lạc bộ đó, nên lọc ngay tại
+    // đây thay vì để từng màn hình tự nhớ lọc. Lọc trước rồi mới cắt số lượng,
+    // nếu không bảng tin sẽ hụt bài khi nhóm đăng dày.
+    const ds = await db.baiDang.orderBy("createdAt").reverse().toArray();
+    const chung = ds.filter((b) => !b.clbId);
+    return gioiHan ? chung.slice(0, gioiHan) : chung;
   },
 
   async layBaiDangCuaNguoi(tacGiaId) {
@@ -245,16 +256,78 @@ export const khoLocal: KhoDuLieu = {
     await db.cauLacBo.update(id, { daThamGia: thamGia, thanhVienIds });
   },
 
-  async themThaoLuan(clbId, bl) {
-    const clb = await db.cauLacBo.get(clbId);
-    if (!clb) return;
-    await db.cauLacBo.update(clbId, { thaoLuan: [...(clb.thaoLuan ?? []), bl] });
+  async layBaiDangCuaClb(clbId) {
+    const ds = await db.baiDang.toArray();
+    return ds
+      .filter((b) => b.clbId === clbId)
+      .sort((a, b) => b.createdAt - a.createdAt);
+  },
+
+  async themAnh(anh) {
+    await db.anh.put(anh);
+  },
+
+  async layAnh(id) {
+    return db.anh.get(id);
+  },
+
+  async layNhieuAnh(ids) {
+    const duyNhat = Array.from(new Set(ids));
+    if (duyNhat.length === 0) return new Map();
+    const ds = await db.anh.bulkGet(duyNhat);
+    const bang = new Map<string, Anh>();
+    for (const a of ds) if (a) bang.set(a.id, a);
+    return bang;
+  },
+
+  async xoaAnh(id) {
+    await db.anh.delete(id);
+  },
+
+  async layThachThuc() {
+    const ds = await db.thachThuc.toArray();
+    return ds.sort((a, b) => a.batDau.localeCompare(b.batDau));
+  },
+
+  async layMotThachThuc(id) {
+    return db.thachThuc.get(id);
+  },
+
+  async themThachThuc(tt) {
+    await db.thachThuc.put(tt);
+  },
+
+  async datThamGiaThachThuc(id, thamGia) {
+    const tt = await db.thachThuc.get(id);
+    if (!tt) return;
+    const thanhVienIds = thamGia
+      ? Array.from(new Set([...tt.thanhVienIds, TOI]))
+      : tt.thanhVienIds.filter((v) => v !== TOI);
+    await db.thachThuc.update(id, { thanhVienIds });
+  },
+
+  async layChatClb(clbId) {
+    const ds = await db.chatClb.where("clbId").equals(clbId).toArray();
+    return ds.sort((a, b) => a.createdAt - b.createdAt);
+  },
+
+  async guiChatClb(tn) {
+    await db.chatClb.put(tn);
   },
 
   async xoaDuLieuMau() {
     await db.transaction(
       "rw",
-      [db.sachDanhMuc, db.nguoiDung, db.baiDang, db.theoDoi, db.cauLacBo],
+      [
+        db.sachDanhMuc,
+        db.nguoiDung,
+        db.baiDang,
+        db.theoDoi,
+        db.cauLacBo,
+        db.thachThuc,
+        db.chatClb,
+        db.anh,
+      ],
       async () => {
         await Promise.all([
           db.sachDanhMuc.clear(),
@@ -262,6 +335,9 @@ export const khoLocal: KhoDuLieu = {
           db.baiDang.clear(),
           db.theoDoi.clear(),
           db.cauLacBo.clear(),
+          db.thachThuc.clear(),
+          db.chatClb.clear(),
+          db.anh.clear(),
         ]);
       },
     );

@@ -13,6 +13,7 @@ import {
 import { VongMucTieu } from "@/components/stats/VongMucTieu";
 import { useSettings } from "@/hooks/useSettings";
 import type { ReadingSession } from "@/lib/db";
+import { nhanXetThoiQuen } from "@/lib/nhanXetThoiQuen";
 import { kho } from "@/lib/repo";
 import {
   dayNgayGanNhat,
@@ -58,6 +59,18 @@ export default function TrangThongKe() {
     };
   }, [phien, khoang]);
 
+  const nhanXet = useMemo(
+    () =>
+      phien
+        ? nhanXetThoiQuen({
+            theoNgay: gopTheoNgay(phien),
+            phien,
+            mucTieuPhut: caiDat.dailyGoalMinutes,
+          })
+        : [],
+    [phien, caiDat.dailyGoalMinutes],
+  );
+
   if (!soLieu) {
     return (
       <div className="mx-auto max-w-5xl px-4 py-8">
@@ -78,13 +91,29 @@ export default function TrangThongKe() {
       <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <VongMucTieu
           tiLe={tiLeMucTieu}
-          giayHomNay={soLieu.giayHomNay}
-          mucTieuPhut={caiDat.dailyGoalMinutes}
+          nhan="Mục tiêu hôm nay"
+          phu={`${dinhDangThoiLuong(soLieu.giayHomNay)} / ${caiDat.dailyGoalMinutes} phút`}
         />
         <O nhan="Chuỗi ngày đọc" gia_tri={`${soLieu.streak} ngày`} phu={`Dài nhất: ${soLieu.streakDai} ngày`} />
         <O nhan="Tổng thời gian" gia_tri={dinhDangThoiLuong(soLieu.tongGiay)} phu={`${soLieu.soNgayDoc} ngày đã đọc`} />
         <O nhan="Hôm nay" gia_tri={dinhDangThoiLuong(soLieu.giayHomNay)} phu={`Mục tiêu ${caiDat.dailyGoalMinutes} phút`} />
       </div>
+
+      {nhanXet.length > 0 && (
+        <section className="mb-8">
+          <h2 className="mb-3 text-lg font-semibold">Nhìn lại thói quen</h2>
+          <ul
+            className="flex flex-col gap-2 rounded-xl border p-4"
+            style={{ borderColor: "var(--vien)", background: "var(--nen-noi)" }}
+          >
+            {nhanXet.map((n) => (
+              <li key={n.ma} className="text-sm">
+                {n.chu}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-lg font-semibold">Thời gian đọc mỗi ngày</h2>
@@ -94,7 +123,7 @@ export default function TrangThongKe() {
               key={k}
               type="button"
               onClick={() => setKhoang(k)}
-              className="rounded-lg px-3 py-1.5 text-sm"
+              className="min-h-11 rounded-lg px-3 py-1.5 text-sm"
               style={{
                 background: khoang === k ? "var(--nen-phu)" : "transparent",
                 color: khoang === k ? "var(--chu)" : "var(--chu-mo)",

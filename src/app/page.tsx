@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { BiaSach } from "@/components/chung/BiaSach";
 import { Chip } from "@/components/chung/Chip";
+import { HangNgang } from "@/components/chung/HangNgang";
 import { TheGhiChep } from "@/components/chung/TheGhiChep";
 import { LUOI_SACH, TheSach } from "@/components/chung/TheSach";
 import { VongMucTieu } from "@/components/stats/VongMucTieu";
@@ -15,6 +17,7 @@ import {
   type MucGiaSach,
   type NguoiDung,
   type ReadingSession,
+  type ThachThuc,
 } from "@/lib/db";
 import { tronBangTin } from "@/lib/ghiChep";
 import { kho } from "@/lib/repo";
@@ -26,6 +29,13 @@ import {
   ngayDiaPhuong,
   tinhStreak,
 } from "@/lib/stats";
+import {
+  nhanMucTieu,
+  ngayConLai,
+  sapThachThuc,
+  tienDoThachThuc,
+  trangThaiThachThuc,
+} from "@/lib/thachThuc";
 import { loiChao, sapXepDangDoc, tamTrangTheoGio } from "@/lib/trangChu";
 
 export default function TrangChu() {
@@ -37,6 +47,8 @@ export default function TrangChu() {
   const [baiDang, setBaiDang] = useState<BaiDang[]>([]);
   const [ghiChep, setGhiChep] = useState<GhiChep[]>([]);
   const [nguoi, setNguoi] = useState<Map<string, NguoiDung>>(new Map());
+  const [thachThuc, setThachThuc] = useState<ThachThuc[]>([]);
+  const [dangTheoDoi, setDangTheoDoi] = useState<string[]>([]);
   const [gio, setGio] = useState<number | null>(null);
 
   // Giờ trong ngày chỉ có ở trình duyệt. Đọc lúc render đầu thì bản dựng sẵn
@@ -53,20 +65,25 @@ export default function TrangChu() {
           kho.layBaiDang(20),
           kho.layGhiChep(),
           kho.layTatCaNguoiDung(),
+          kho.layThachThuc(),
+          kho.layDangTheoDoi(TOI),
         ]),
       )
-      .then(async ([ds, ph, bd, gc, nd]) => {
+      .then(async ([ds, ph, bd, gc, nd, tt, td]) => {
         if (huy) return;
         setMuc(ds);
         setPhien(ph);
         setBaiDang(bd);
         setGhiChep(gc);
         setNguoi(new Map(nd.map((n) => [n.id, n])));
+        setThachThuc(tt);
+        setDangTheoDoi(td);
         setSach(
           await taiNhieuSach([
             ...sapXepDangDoc(ds).map((m) => m.id),
             ...bd.map((b) => b.sachRef).filter((r): r is string => Boolean(r)),
             ...gc.map((g) => g.sachRef),
+            ...nd.flatMap((n) => n.sachDeDoi ?? []),
           ]),
         );
       });
@@ -76,6 +93,25 @@ export default function TrangChu() {
   }, []);
 
   const dangDoc = useMemo(() => sapXepDangDoc(muc), [muc]);
+
+  // Thử thách đang chạy mà mình đã tham gia và chưa đạt: lấy cái sắp hết hạn
+  // nhất, vì đó là cái nhắc mới có ích. Đủ mục tiêu rồi thì thôi không nhắc.
+  const nhacThachThuc = useMemo(() => {
+    const homNay = ngayDiaPhuong();
+    for (const tt of sapThachThuc(thachThuc, homNay)) {
+      if (trangThaiThachThuc(tt, homNay) !== "dang-chay") continue;
+      if (!tt.thanhVienIds.includes(TOI)) continue;
+      const tienDo = tienDoThachThuc(tt, phien, muc);
+      if (tienDo.xong) continue;
+      return {
+        tt,
+        conLai: ngayConLai(tt, homNay),
+        thieu: tienDo.mucTieu - tienDo.daDat,
+        donVi: tt.loaiMucTieu === "so-phut" ? "phút" : "cuốn",
+      };
+    }
+    return null;
+  }, [thachThuc, phien, muc]);
 
   const soLieu = useMemo(() => {
     const theoNgay = gopTheoNgay(phien);
@@ -90,6 +126,23 @@ export default function TrangChu() {
     () => tronBangTin(baiDang, ghiChep, 3),
     [baiDang, ghiChep],
   );
+
+  // Hàng "Sách để đời" kiểu story: cuốn đầu tiên trong danh sách để đời của
+  // mình, rồi tới của những người mình theo dõi. Ai chưa chọn cuốn nào thì
+  // không có ô, khỏi bày một dãy vòng tròn trống.
+  const hangDeDoi = useMemo(() => {
+    const theo = [TOI, ...dangTheoDoi];
+    const ds: { id: string; ten: string; ref: string; sach?: SachHienThi }[] = [];
+    for (const id of theo) {
+      const n = nguoi.get(id);
+      const ref = n?.sachDeDoi?.[0];
+      if (!n || !ref) continue;
+      ds.push({ id, ten: id === TOI ? "Bạn" : n.ten, ref, sach: sach.get(ref) });
+    }
+    return ds;
+  }, [nguoi, dangTheoDoi, sach]);
+
+  const toiCoDeDoi = (nguoi.get(TOI)?.sachDeDoi?.length ?? 0) > 0;
 
   const tenToi = nguoi.get(TOI)?.ten ?? "bạn";
   const mucTieuGiay = caiDat.dailyGoalMinutes * 60;
@@ -132,11 +185,73 @@ export default function TrangChu() {
             : "Chưa có ngày nào trong chuỗi. Đọc mười phút hôm nay là bắt đầu lại được."}
       </p>
 
+      {nhacThachThuc && (
+        <p className="mb-6 text-sm" style={{ color: "var(--chu-mo)" }}>
+          Thử thách{" "}
+          <Link
+            href={`/cong-dong/thach-thuc/${nhacThachThuc.tt.id}`}
+            style={{ color: "var(--nhan)" }}
+          >
+            {nhacThachThuc.tt.ten}
+          </Link>{" "}
+          còn {nhacThachThuc.conLai} ngày, bạn còn thiếu {nhacThachThuc.thieu}{" "}
+          {nhacThachThuc.donVi} trên {nhanMucTieu(nhacThachThuc.tt)}.
+        </p>
+      )}
+
+      <HangNgang
+        tieuDe="Sách để đời"
+        moTa="Cuốn mỗi người chọn để nói thay mình. Bấm vào để xem."
+      >
+        {!toiCoDeDoi && (
+          <li className="w-24 shrink-0 snap-start">
+            <Link
+              href="/kham-pha"
+              className="flex flex-col items-center gap-2 text-center"
+            >
+              <span
+                className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-dashed text-2xl"
+                style={{ borderColor: "var(--vien)", color: "var(--chu-mo)" }}
+              >
+                +
+              </span>
+              <span className="text-xs" style={{ color: "var(--chu-mo)" }}>
+                Chọn cuốn của bạn
+              </span>
+            </Link>
+          </li>
+        )}
+        {hangDeDoi.map((o) => (
+          <li key={o.id} className="w-24 shrink-0 snap-start">
+            <Link
+              href={o.sach ? duongDanSach(o.sach) : `/nguoi-dung/${o.id}`}
+              className="flex flex-col items-center gap-2 text-center"
+            >
+              <span
+                className="block h-20 w-20 overflow-hidden rounded-full"
+                style={{ background: "var(--nen-phu)" }}
+              >
+                {o.sach && (
+                  <BiaSach
+                    title={o.sach.title}
+                    author={o.sach.author}
+                    cover={o.sach.cover}
+                  />
+                )}
+              </span>
+              <span className="line-clamp-1 text-xs" style={{ color: "var(--chu-mo)" }}>
+                {o.ten}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </HangNgang>
+
       <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <VongMucTieu
           tiLe={tiLeMucTieu}
-          giayHomNay={soLieu.giayHomNay}
-          mucTieuPhut={caiDat.dailyGoalMinutes}
+          nhan="Mục tiêu hôm nay"
+          phu={`${dinhDangThoiLuong(soLieu.giayHomNay)} / ${caiDat.dailyGoalMinutes} phút`}
         />
 
         <div
@@ -228,7 +343,7 @@ export default function TrangChu() {
           <h2 className="text-lg font-semibold">Mới trên cộng đồng</h2>
           <Link
             href="/cong-dong"
-            className="text-sm"
+            className="inline-flex min-h-11 items-center text-sm"
             style={{ color: "var(--nhan)" }}
           >
             Xem tất cả
@@ -255,8 +370,9 @@ export default function TrangChu() {
                     createdAt={m.createdAt}
                     thich={m.thich}
                     daThich={m.daThich}
-                    tenSach={s?.title}
-                    hrefSach={s ? duongDanSach(s) : undefined}
+                    sachNhung={s}
+                    diem={m.diem}
+                    anhIds={m.anhIds}
                     soBinhLuan={
                       m.nguon === "bai-dang" ? m.soBinhLuan : undefined
                     }

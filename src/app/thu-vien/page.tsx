@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { BiaSach } from "@/components/chung/BiaSach";
 import { KhungTaiLen } from "@/components/library/KhungTaiLen";
-import type { Book, Progress } from "@/lib/db";
+import { TOI, type Book, type Progress } from "@/lib/db";
 import { kho } from "@/lib/repo";
 import { chuaKhongDau } from "@/lib/vietnamese";
 
@@ -58,6 +58,23 @@ export default function TrangThuVien() {
     return sx;
   }, [dsSach, tuKhoa, sapXep]);
 
+  const soChiaSe = useMemo(
+    () => dsSach.filter((s) => s.chiaSeNhom).length,
+    [dsSach],
+  );
+
+  async function doiChiaSe(sach: Book) {
+    const moi = !sach.chiaSeNhom;
+    await kho.datChiaSeSach(sach.id, moi);
+    setDsSach((truoc) =>
+      truoc.map((s) =>
+        s.id === sach.id
+          ? { ...s, chiaSeNhom: moi, nguoiTaiLenId: moi ? TOI : undefined }
+          : s,
+      ),
+    );
+  }
+
   async function xoa(sach: Book) {
     const chac = window.confirm(
       `Xoá "${sach.title}" khỏi thư viện? Tiến độ đọc của cuốn này cũng mất theo.`,
@@ -69,7 +86,19 @@ export default function TrangThuVien() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="mb-6 text-2xl font-bold tracking-tight">Thư viện</h1>
+      <div className="mb-6 flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold tracking-tight">Thư viện</h1>
+        <Link
+          href="/thu-vien/nhom"
+          className="min-h-11 rounded-lg px-3 py-2 text-sm font-medium"
+          style={{ background: "var(--nen-phu)", color: "var(--chu)" }}
+        >
+          Kho sách nhóm
+          {soChiaSe > 0 && (
+            <span style={{ color: "var(--chu-mo)" }}> · {soChiaSe}</span>
+          )}
+        </Link>
+      </div>
 
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <input
@@ -77,7 +106,7 @@ export default function TrangThuVien() {
           value={tuKhoa}
           onChange={(e) => setTuKhoa(e.target.value)}
           placeholder="Tìm sách — gõ không dấu cũng được"
-          className="min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm outline-none"
+          className="min-w-0 flex-1 min-h-11 rounded-lg border px-3 py-2 text-sm outline-none"
           style={{
             borderColor: "var(--vien)",
             background: "var(--nen-phu)",
@@ -91,7 +120,7 @@ export default function TrangThuVien() {
               key={c.gia_tri}
               type="button"
               onClick={() => setSapXep(c.gia_tri)}
-              className="rounded-lg px-3 py-2 text-sm font-medium transition-colors"
+              className="min-h-11 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
               style={{
                 background:
                   sapXep === c.gia_tri ? "var(--nen-phu)" : "transparent",
@@ -157,14 +186,30 @@ export default function TrangThuVien() {
                     </p>
                   </Link>
 
-                  <button
-                    type="button"
-                    onClick={() => void xoa(sach)}
-                    className="mt-1 text-xs opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100"
-                    style={{ color: "var(--chu-mo)" }}
-                  >
-                    Xoá
-                  </button>
+                  <div className="mt-1 flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => void doiChiaSe(sach)}
+                      aria-pressed={sach.chiaSeNhom === true}
+                      className="min-h-11 text-xs font-medium"
+                      style={{
+                        color: sach.chiaSeNhom ? "var(--nhan)" : "var(--chu-mo)",
+                      }}
+                    >
+                      {sach.chiaSeNhom
+                        ? "✓ Đang chia sẻ với nhóm"
+                        : "Chia sẻ với nhóm"}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => void xoa(sach)}
+                      className="min-h-11 text-xs opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100"
+                      style={{ color: "var(--chu-mo)" }}
+                    >
+                      Xoá
+                    </button>
+                  </div>
                 </li>
               );
             })}

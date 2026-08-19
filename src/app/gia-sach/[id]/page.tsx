@@ -67,7 +67,7 @@ export default function TrangMotGia({
     <div className="mx-auto max-w-5xl px-4 py-8">
       <Link
         href="/gia-sach"
-        className="text-sm"
+        className="inline-flex min-h-11 items-center text-sm"
         style={{ color: "var(--chu-mo)" }}
       >
         ← Giá sách

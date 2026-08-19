@@ -19,6 +19,9 @@ Mô hình tính năng của nửa thứ hai tham khảo các nền tảng đọc
 - **Mạng xã hội**: giả lập bằng dữ liệu mẫu trong máy, không tài khoản, không server. Giao diện phải nói rõ đây là dữ liệu mẫu.
 - **Bố cục**: responsive đầy đủ — thanh tab dưới đáy trên điện thoại, thanh bên trái từ bề ngang `lg` trở lên.
 - **Thứ tự ưu tiên**: dựng phần mạng xã hội trước, phát triển thêm cho trình đọc sau.
+- **Backend**: tính năng trước, backend sau. Khi cắm thật thì dùng Supabase (Postgres + Auth magic link + Storage + Realtime), viết thêm một bản cài đặt `KhoDuLieu` trong `src/lib/repo/supabase.ts`. Bảng Dexie đã đặt khoá và dấu thời gian theo hình dạng Postgres để ánh xạ một-một.
+- **Nhóm dùng thử**: một nhóm nội bộ nhỏ trước, chưa mở công khai.
+- **Chia sẻ file trong nhóm**: hiểu là "mượn sách" — thành viên đánh dấu file EPUB/PDF của mình để nhóm dùng chung. Đợt này chỉ ở mức local: bật cờ `chiaSeNhom` và xem danh sách, chưa có đường truyền. Rủi ro bản quyền đã ghi ở mục Rủi ro; giao diện phải nhắc chỉ chia sẻ sách có quyền phát tán.
 
 ## Kiến trúc điều hướng
 
@@ -30,7 +33,9 @@ Mô hình tính năng của nửa thứ hai tham khảo các nền tảng đọc
 | Cộng đồng | `/cong-dong` | Bảng tin cảm nhận, trích đoạn; câu lạc bộ ở `/cong-dong/clb` |
 | Cá nhân | `/toi` | Thống kê, chuỗi ngày đọc, sách để đời, ghi chép, người theo dõi |
 
-Các đường dẫn khác: `/thu-vien` (file đã tải lên), `/sach/[id]`, `/gia-sach/[id]`, `/dong-ho`, `/nguoi-dung/[id]`, `/toi/ghi-chep`, `/toi/thong-ke`, `/cai-dat`, và `/doc/[id]` cho trình đọc — trang này chiếm trọn màn hình, không kèm khung điều hướng.
+Các đường dẫn khác: `/thu-vien` (file đã tải lên), `/thu-vien/nhom` (file chia sẻ trong nhóm), `/viet` (soạn bài đăng), `/sach/[id]`, `/gia-sach/[id]`, `/dong-ho`, `/nguoi-dung/[id]`, `/kham-pha/tac-gia/[ten]`, `/cong-dong/thach-thuc` và `/cong-dong/thach-thuc/[id]`, `/toi/ghi-chep`, `/toi/thong-ke`, `/toi/so-thich`, `/cai-dat`, và `/doc/[id]` cho trình đọc — trang này chiếm trọn màn hình, không kèm khung điều hướng.
+
+Nút `+` ở giữa thanh tab (và đầu thanh bên trái) không phải một mục điều hướng: nó mở bảng năm hành động tạo nội dung.
 
 ## Trạng thái các giai đoạn
 
@@ -101,9 +106,57 @@ Kiểm chứng: 64/64 test logic, `tsc --noEmit` sạch, lint sạch, build sạ
 
 Kiểm chứng: 74/74 test logic, `tsc --noEmit` sạch, lint sạch, build sạch với 18 route, 26/26 bước kiểm chứng đầu-cuối cho phần mới, và G4 22/22, G3 24/24, G2 22/22, G1 21/21, trình đọc 16/16 vẫn đạt.
 
-### G6 — Hồ sơ và hoàn thiện (chưa làm)
+### G6 — Hồ sơ và hoàn thiện (xong)
 
-Trang cá nhân gộp thống kê, chuỗi ngày đọc, sách để đời, ghi chép, số người theo dõi. Nhận xét thói quen đọc suy ra từ dữ liệu phiên đọc. Rà lại toàn bộ ở bề ngang 375px.
+- `/toi` gộp thống kê, chuỗi ngày đọc, sách để đời, ghi chép gần đây, số người theo dõi.
+- `nhanXetThoiQuen.ts` đọc phiên đọc đã gộp theo ngày rồi trả vài câu nhận xét: sắp đứt chuỗi, tuần này so với tuần trước, khung giờ và ngày trong tuần hay đọc, mức đạt mục tiêu. Hiện ở cả `/toi` và `/toi/thong-ke`.
+
+### G7 — Tạo nội dung (xong)
+
+- Nút `+` nổi giữa thanh tab và ở đầu thanh bên trái, mở bảng năm hành động: bắt đầu đọc, viết bài chia sẻ, lưu trích đoạn, tạo giá sách, viết một dòng. Ẩn cùng lúc với khung điều hướng khi đang ở `/doc/*`.
+- `/viet`: chọn sách (tìm trong danh mục lẫn file đã tải lên), bốn kiểu bài, chấm sao, đính ảnh, chọn công khai hay chỉ mình, chọn đăng vào câu lạc bộ nào. Kiểu trích đoạn và một dòng lưu cả `GhiChep` lẫn `BaiDang` khi để công khai.
+- Ảnh: bảng `anh` trong Dexie `version(3)`, nén qua canvas sang WebP cạnh dài ≤1600px. `ChonAnh` để chọn và xem trước, `LuoiAnh` để hiển thị.
+- Thẻ bài đăng trên bảng tin và trang chủ hiện đủ ảnh và dãy sao.
+- Logic thuần mới: `anh.ts` (thu nhỏ giữ tỉ lệ, chặn tệp sai kiểu hoặc quá lớn), `baiDang.ts` (kiểm tra, tạo bài, tách hashtag có dấu tiếng Việt).
+
+### G8 — Câu lạc bộ bốn tab (xong)
+
+- `/cong-dong/clb/[id]` chia bốn tab theo `?tab=`: Trang chủ (ảnh bìa, hashtag, giới thiệu, nội quy, sách đọc chung, thành viên), Bài đăng, Ảnh (gom từ bài đăng của nhóm), Chat.
+- Chat lưu ở bảng `chatClb`, chia dòng theo ngày. Chưa vào nhóm thì cả ô đăng bài lẫn ô chat đều khoá.
+- Sáu câu lạc bộ mẫu có thêm nội quy, hashtag, quản trị và ít tin nhắn mẫu.
+- Logic thuần mới: `clb.ts` — lọc bài theo nhóm, gom ảnh, quyền đăng, tóm tắt nhóm.
+
+### G9 — Thử thách đọc (xong)
+
+- `/cong-dong/thach-thuc` và `/cong-dong/thach-thuc/[id]`: thử thách theo số cuốn hoặc số phút, có thời hạn, tham gia và rời được, vòng tiến độ và bảng xếp hạng người tham gia.
+- Bảng `thachThuc` trong Dexie `version(3)`, bốn thử thách mẫu bám mốc thời gian tương đối.
+- Khối "Thử thách" và "Xin gợi ý sách" (`kieu === "hoi-sach"`) trên `/cong-dong`; trang chủ nhắc thử thách đang chạy còn thiếu bao nhiêu.
+- Logic thuần mới: `thachThuc.ts` — tiến độ, ngày còn lại, trạng thái, xếp hạng; biên ngày tính cả hai đầu.
+
+### G10 — Khám phá mở rộng (xong)
+
+- Ô tìm ở `/kham-pha` trả kết quả chia ba nhóm: sách, tác giả, thành viên. Thêm khối "Theo tác giả" và giá sách đang được xem nhiều.
+- `/kham-pha/tac-gia/[ten]`: mọi cuốn của một tác giả, so khớp bằng `authorNorm`.
+- Hàng "Sách để đời" kiểu story ở đầu trang chủ, ô đầu là nút thêm của chính mình.
+- `HangNgang` dùng chung cho story, thử thách và câu lạc bộ.
+- Logic thuần mới: `timKiem.ts` — tìm gộp ba nhóm, gom danh sách tác giả kèm số cuốn.
+
+### G11 — Hồ sơ và phân tích sở thích (xong)
+
+- `/toi/so-thich`: tỉ lệ thể loại, tác giả hay đọc, độ dài sách, phân bố điểm tự chấm, so tháng này với tháng trước; biểu đồ bằng `recharts`.
+- `/toi` dựng lại theo bố cục hồ sơ: avatar, dải nút sang trang phân tích, chip thể loại quan tâm, vòng mục tiêu năm, lưới sách để đời có ô `+`, và bốn con số cuối trang (xếp hạng đọc, phút mỗi tháng, file đang chia sẻ, nhóm đã vào) — có ghi rõ xếp hạng tính trên thành viên mẫu.
+- `/cai-dat` thêm ô đặt mục tiêu số cuốn mỗi năm (`Settings.mucTieuNam`).
+- Logic thuần mới: `soThich.ts`, `hoSo.ts` (số cuốn đọc xong trong năm, xếp hạng, trung bình phút mỗi tháng — tháng nghỉ vẫn nằm trong mẫu số).
+
+### G12 — Chia sẻ file trong nhóm (mức local)
+
+- `/thu-vien`: mỗi cuốn có công tắc "Chia sẻ với nhóm", ghi `chiaSeNhom` và `nguoiTaiLenId` qua `kho.datChiaSeSach`.
+- `/thu-vien/nhom`: file mình chia sẻ và file người khác chia sẻ, kèm hai dòng nói rõ danh sách hiện chỉ nằm trong máy này và nhắc chỉ chia sẻ sách có quyền phát tán.
+- Logic thuần mới: `chiaSe.ts` — phân nhóm file theo người tải lên, cộng và mô tả dung lượng.
+
+### G13 — Supabase (đợt sau)
+
+Viết `src/lib/repo/supabase.ts` cài cùng interface `KhoDuLieu`, đổi một dòng export trong `src/lib/repo/index.ts`. Auth magic link, ảnh vào Storage (bảng `anh` local thành bộ đệm ngoại tuyến), chat câu lạc bộ chuyển sang Realtime.
 
 ## Phần logic thuần cần viết và kiểm thử
 
@@ -111,8 +164,9 @@ Trang cá nhân gộp thống kê, chuỗi ngày đọc, sách để đời, ghi
 
 - `goiY.ts` (xong) — chấm điểm sách theo tâm trạng và sở thích, loại sách đã đọc, có yếu tố ngẫu nhiên ổn định theo ngày để danh sách không đứng im.
 - `giaSach.ts` (xong) — đếm theo trạng thái, chuyển trạng thái, xếp sách vào giá tự tạo và chấm điểm.
-- `nguoiCungGu.ts` (chưa làm) — độ tương đồng giữa hai giá sách theo hệ số Jaccard, tìm người đọc chung một cuốn.
-- `nhanXetThoiQuen.ts` (chưa làm) — nhận dữ liệu phiên đọc đã gộp theo ngày, trả một câu nhận xét về thói quen.
+- `nguoiCungGu.ts` (xong) — độ tương đồng giữa hai giá sách theo hệ số Jaccard, tìm người đọc chung một cuốn.
+- `nhanXetThoiQuen.ts` (xong) — nhận dữ liệu phiên đọc đã gộp theo ngày, trả vài câu nhận xét về thói quen.
+- `anh.ts`, `baiDang.ts`, `clb.ts`, `thachThuc.ts`, `timKiem.ts`, `soThich.ts`, `hoSo.ts`, `chiaSe.ts` (xong) — xem mô tả ở từng giai đoạn G7–G12.
 
 ## Rủi ro đang theo dõi
 
@@ -120,7 +174,24 @@ Trang cá nhân gộp thống kê, chuỗi ngày đọc, sách để đời, ghi
 - **Dữ liệu mẫu dễ trông giả**: bảng tin ít bài và văn phong giống nhau sẽ làm tính năng trông như chưa xong. Cần đủ số lượng, mốc thời gian rải ra, giọng điệu khác nhau giữa các nhân vật.
 - **Ranh giới thật và giả phải rõ**: người dùng cần biết ngay bài đăng và câu lạc bộ là dữ liệu mẫu chứ không phải người thật.
 - **Đọc vắt qua nửa đêm**: thời gian đọc bị chia cho hai ngày lịch, mỗi ngày có thể dưới ngưỡng 60 giây nên không ngày nào được tính vào chuỗi. Đúng theo định nghĩa hiện tại nhưng đáng xem lại khi làm phần chuỗi ngày đọc trên hồ sơ.
+- **Bản quyền khi chia sẻ file**: cho thành viên dùng chung file EPUB/PDF là chuyện khác hẳn việc mỗi người tự đọc file của mình. Đợt này giữ ở mức local nên chưa phát tán gì, nhưng khi cắm Supabase Storage phải cân nhắc lại: giới hạn trong nhóm kín, ghi nhật ký ai tải lên, và giữ dòng nhắc trong giao diện.
 - **Ngưỡng lưu trữ**: danh mục và dữ liệu mẫu đều là văn bản nên nhẹ; file sách người dùng tải lên mới là phần nặng.
+
+## Trạng thái kiểm chứng G12 (ghi lại ngày 19/08/2026)
+
+Đã xong:
+
+- `npm test` 150/150, `npx tsc --noEmit`, `npm run lint`, `npm run build` đều sạch.
+- Kịch bản đầu-cuối trong Chrome cho G10, G11, G12: tìm kiếm gom nhóm và trang tác giả, `/toi/so-thich` khớp với sách thật trên giá, bật chia sẻ một file rồi thấy nó trong `/thu-vien/nhom`.
+- Rà bề ngang 375px bằng Chrome headless qua CDP trên 19 tuyến: không tuyến nào có thanh cuộn ngang (`scrollWidth == clientWidth == 375`), không nội dung nào bị thanh tab dưới hay nút `+` che. Các vùng chạm dưới 44px đã được nâng bằng `min-h-11`; riêng liên kết tiêu đề trong thẻ, tên tác giả trên bảng tin và nút "xem thêm" giữa đoạn văn cố tình giữ nhỏ để không phá nhịp thẻ, mỗi thẻ đều đã có một nút hành động đủ 44px bên cạnh.
+- Trình đọc EPUB (file thử một chương): mở sách, ẩn khung điều hướng, bảng "Aa" đổi kiểu chữ / cỡ chữ / giãn dòng / nền ăn ngay vào iframe, console sạch. Đọc to chạy đủ vòng: "Nghe trang này" → tô sáng đoạn đang đọc → "Tạm dừng" → "Tiếp tục" → "Dừng" trả về trạng thái đầu.
+
+Còn lại (lần sau làm tiếp):
+
+- Kiểm chứng trình đọc với sách nhiều trang: lật trang bằng phím và vùng bấm hai bên, phần trăm tiến độ tăng, tải lại trang vẫn đúng vị trí, quay về `/thu-vien` thấy thanh tiến độ trên bìa. Hai file thử đã dựng sẵn trong thư mục tạm: `sach-dai.epub` (ba chương) và `tai-lieu-thu.pdf` (ba trang), đã tải lên thư viện nhưng chưa mở kiểm.
+- Kiểm nhánh PDF của trình đọc (`TrinhDocPdf`) và đọc to trên PDF.
+- Nâng vùng chạm trong thanh đọc to (`ThanhTts`): các nút và hai ô chọn đang cao 36px, chưa đủ 44px. Tuyến `/doc/[id]` nằm ngoài đợt rà 375px vừa rồi nên cần rà riêng.
+- G13 — Supabase, đợt sau.
 
 ## Cách kiểm chứng mỗi giai đoạn
 

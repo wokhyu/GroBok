@@ -70,7 +70,11 @@ export default function TrangGhiChep() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
-      <Link href="/toi" className="text-sm" style={{ color: "var(--chu-mo)" }}>
+      <Link
+        href="/toi"
+        className="inline-flex min-h-11 items-center text-sm"
+        style={{ color: "var(--chu-mo)" }}
+      >
         ← Cá nhân
       </Link>
 

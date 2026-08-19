@@ -3,21 +3,36 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Chip } from "@/components/chung/Chip";
+import { HangNgang } from "@/components/chung/HangNgang";
+import { NhanTrangThai } from "@/components/chung/NhanTrangThai";
 import { TheGhiChep } from "@/components/chung/TheGhiChep";
+import { ThanhTienDo } from "@/components/chung/ThanhTienDo";
 import { useSettings } from "@/hooks/useSettings";
 import {
   TOI,
   type BaiDang,
   type BinhLuan,
   type GhiChep,
+  type MucGiaSach,
   type NguoiDung,
+  type ReadingSession,
   type SachRef,
+  type ThachThuc,
 } from "@/lib/db";
 import { tronBangTin } from "@/lib/ghiChep";
 import { nguoiHopGu } from "@/lib/nguoiCungGu";
 import { kho } from "@/lib/repo";
-import { duongDanSach, taiNhieuSach, type SachHienThi } from "@/lib/sachRef";
+import { taiNhieuSach, type SachHienThi } from "@/lib/sachRef";
 import { napDuLieuMau } from "@/lib/seed";
+import { ngayDiaPhuong } from "@/lib/stats";
+import {
+  nhanMucTieu,
+  ngayConLai,
+  ngayGon,
+  sapThachThuc,
+  tienDoThachThuc,
+  trangThaiThachThuc,
+} from "@/lib/thachThuc";
 import { moTaThoiGian } from "@/lib/thoiGian";
 
 type Loc = "tat-ca" | "theo-doi" | "cua-toi";
@@ -30,6 +45,9 @@ export default function TrangCongDong() {
   const [sach, setSach] = useState<Map<string, SachHienThi>>(new Map());
   const [sachToi, setSachToi] = useState<SachRef[]>([]);
   const [dangTheoDoi, setDangTheoDoi] = useState<string[]>([]);
+  const [thachThuc, setThachThuc] = useState<ThachThuc[]>([]);
+  const [phien, setPhien] = useState<ReadingSession[]>([]);
+  const [mucGiaSach, setMucGiaSach] = useState<MucGiaSach[]>([]);
   const [loc, setLoc] = useState<Loc>("tat-ca");
   const [moBinhLuan, setMoBinhLuan] = useState<string | null>(null);
   const [dangNap, setDangNap] = useState(true);
@@ -38,18 +56,23 @@ export default function TrangCongDong() {
     // Bảng tin đọc cả bài đăng mẫu lẫn ghi chép của người dùng, nên phải đợi
     // dữ liệu mẫu nạp xong mới đọc, nếu không lần mở đầu tiên sẽ trống.
     await napDuLieuMau();
-    const [bd, gc, nd, muc, td] = await Promise.all([
+    const [bd, gc, nd, muc, td, tt, p] = await Promise.all([
       kho.layBaiDang(),
       kho.layGhiChep(),
       kho.layTatCaNguoiDung(),
       kho.layMucGiaSach(),
       kho.layDangTheoDoi(TOI),
+      kho.layThachThuc(),
+      kho.layPhienDoc(),
     ]);
     setBaiDang(bd);
     setGhiChep(gc);
     setNguoi(nd);
     setSachToi(muc.map((m) => m.id));
+    setMucGiaSach(muc);
     setDangTheoDoi(td);
+    setThachThuc(tt);
+    setPhien(p);
     setSach(
       await taiNhieuSach([
         ...bd.map((b) => b.sachRef).filter((r): r is string => Boolean(r)),
@@ -68,14 +91,22 @@ export default function TrangCongDong() {
     [nguoi],
   );
 
+  // Bài xin gợi ý có khối riêng ngay trên bảng tin, giữ lại trong dòng thời
+  // gian nữa thì cùng một câu hỏi hiện hai lần.
+  const hoiSach = useMemo(
+    () => baiDang.filter((b) => b.kieu === "hoi-sach").slice(0, 3),
+    [baiDang],
+  );
+
   const bangTin = useMemo(() => {
     const theo = new Set(dangTheoDoi);
+    const khongHoi = baiDang.filter((b) => b.kieu !== "hoi-sach");
     const bai =
       loc === "cua-toi"
         ? []
         : loc === "theo-doi"
-          ? baiDang.filter((b) => theo.has(b.tacGiaId))
-          : baiDang;
+          ? khongHoi.filter((b) => theo.has(b.tacGiaId))
+          : khongHoi;
     // Ghi chép của mình không thuộc về ai mình theo dõi, nên tab "Đang theo dõi"
     // chỉ còn bài của người khác.
     const gc = loc === "theo-doi" ? [] : ghiChep;
@@ -136,7 +167,11 @@ export default function TrangCongDong() {
     <div className="mx-auto max-w-3xl px-4 py-8">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold tracking-tight">Cộng đồng</h1>
-        <Link href="/cong-dong/clb" style={{ color: "var(--nhan)" }}>
+        <Link
+          href="/cong-dong/clb"
+          className="inline-flex min-h-11 items-center"
+          style={{ color: "var(--nhan)" }}
+        >
           Câu lạc bộ đọc sách
         </Link>
       </div>
@@ -163,6 +198,42 @@ export default function TrangCongDong() {
           onClick={() => setLoc("cua-toi")}
         />
       </div>
+
+      <KhoiThachThuc ds={thachThuc} phien={phien} muc={mucGiaSach} />
+
+      {hoiSach.length > 0 && (
+        <section
+          className="mb-6 rounded-xl border p-4"
+          style={{ borderColor: "var(--vien)", background: "var(--nen-noi)" }}
+        >
+          <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-semibold">Xin gợi ý sách</h2>
+            <Link
+              href="/viet?kieu=hoi-sach"
+              className="inline-flex min-h-11 items-center text-sm"
+              style={{ color: "var(--nhan)" }}
+            >
+              Hỏi một câu
+            </Link>
+          </div>
+          <p className="mb-3 text-sm" style={{ color: "var(--chu-mo)" }}>
+            Ai đang cần người chỉ cho một cuốn.
+          </p>
+          <ul className="flex flex-col gap-3">
+            {hoiSach.map((b) => (
+              <li key={b.id} className="text-sm">
+                <span className="font-medium">
+                  {bangNguoi.get(b.tacGiaId)?.ten ?? "Người đọc"}
+                </span>{" "}
+                <span style={{ color: "var(--chu-mo)" }}>
+                  {moTaThoiGian(b.createdAt)} · {b.binhLuan.length} trả lời
+                </span>
+                <p className="line-clamp-2">{b.noiDung}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {hopGu.length > 0 && (
         <section
@@ -241,8 +312,9 @@ export default function TrangCongDong() {
                   createdAt={m.createdAt}
                   thich={m.thich}
                   daThich={m.daThich}
-                  tenSach={s?.title}
-                  hrefSach={s ? duongDanSach(s) : undefined}
+                  sachNhung={s}
+                  diem={m.diem}
+                  anhIds={m.anhIds}
                   phuChu={m.nguon === "ghi-chep" ? "ghi chép của bạn" : undefined}
                   soBinhLuan={bai ? bai.binhLuan.length : undefined}
                   onBinhLuan={
@@ -343,5 +415,73 @@ function LuongBinhLuan({
         </button>
       </div>
     </div>
+  );
+}
+
+/** Hàng thử thách cuộn ngang, xếp cái đang chạy lên trước. */
+function KhoiThachThuc({
+  ds,
+  phien,
+  muc,
+}: {
+  ds: ThachThuc[];
+  phien: ReadingSession[];
+  muc: MucGiaSach[];
+}) {
+  const homNay = ngayDiaPhuong();
+  const daSap = sapThachThuc(ds, homNay).filter(
+    (t) => trangThaiThachThuc(t, homNay) !== "da-dong",
+  );
+  if (daSap.length === 0) return null;
+
+  return (
+    <HangNgang
+      tieuDe="Thử thách đọc"
+      moTa="Tham gia rồi thì tiến độ tự tính từ đồng hồ đọc của bạn."
+      hrefTatCa="/cong-dong/thach-thuc"
+    >
+      {daSap.map((tt) => {
+        const trangThai = trangThaiThachThuc(tt, homNay);
+        const daVao = tt.thanhVienIds.includes(TOI);
+        const tienDo = tienDoThachThuc(tt, phien, muc);
+
+        return (
+          <li key={tt.id} className="w-64 shrink-0 snap-start">
+            <Link
+              href={`/cong-dong/thach-thuc/${tt.id}`}
+              className="flex h-full flex-col rounded-xl border p-3"
+              style={{
+                borderColor: "var(--vien)",
+                background: "var(--nen-noi)",
+              }}
+            >
+              <NhanTrangThai trangThai={trangThai} />
+              <p className="mt-2 font-semibold">{tt.ten}</p>
+              <p className="mb-2 text-xs" style={{ color: "var(--chu-mo)" }}>
+                {nhanMucTieu(tt)} · {tt.thanhVienIds.length} người ·{" "}
+                {trangThai === "sap-mo"
+                  ? `mở ${ngayGon(tt.batDau)}`
+                  : `còn ${ngayConLai(tt, homNay)} ngày`}
+              </p>
+              <div className="mt-auto">
+                {daVao ? (
+                  <ThanhTienDo
+                    tiLe={tienDo.tiLe}
+                    nhan={`${tienDo.daDat}/${tienDo.mucTieu} ${
+                      tt.loaiMucTieu === "so-phut" ? "phút" : "cuốn"
+                    }`}
+                    xong={tienDo.xong}
+                  />
+                ) : (
+                  <span className="text-sm" style={{ color: "var(--nhan)" }}>
+                    Xem và tham gia
+                  </span>
+                )}
+              </div>
+            </Link>
+          </li>
+        );
+      })}
+    </HangNgang>
   );
 }

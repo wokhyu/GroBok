@@ -50,7 +50,11 @@ export default function TrangCauLacBo() {
         <h1 className="text-2xl font-bold tracking-tight">
           Câu lạc bộ đọc sách
         </h1>
-        <Link href="/cong-dong" style={{ color: "var(--nhan)" }}>
+        <Link
+          href="/cong-dong"
+          className="inline-flex min-h-11 items-center"
+          style={{ color: "var(--nhan)" }}
+        >
           Bảng tin
         </Link>
       </div>
@@ -88,6 +92,23 @@ export default function TrangCauLacBo() {
                   </p>
                   <p className="mb-3 line-clamp-3">{c.moTa}</p>
 
+                  {c.hashtag && c.hashtag.length > 0 && (
+                    <ul className="mb-3 flex flex-wrap gap-2">
+                      {c.hashtag.map((h) => (
+                        <li
+                          key={h}
+                          className="rounded-lg px-2 py-1 text-xs font-medium"
+                          style={{
+                            background: "var(--nhan-mo)",
+                            color: "var(--nhan)",
+                          }}
+                        >
+                          #{h}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
                   <div className="flex flex-wrap items-center gap-3">
                     <button
                       type="button"
@@ -106,10 +127,10 @@ export default function TrangCauLacBo() {
                     </button>
                     <Link
                       href={`/cong-dong/clb/${c.id}`}
-                      className="text-sm"
+                      className="inline-flex min-h-11 items-center text-sm"
                       style={{ color: "var(--nhan)" }}
                     >
-                      Xem thảo luận ({c.thaoLuan?.length ?? 0})
+                      Vào nhóm
                     </Link>
                   </div>
                 </article>

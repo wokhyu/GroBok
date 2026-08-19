@@ -1,18 +1,24 @@
 "use client";
 
-import { dinhDangThoiLuong } from "@/lib/stats";
-
-/** Vòng tròn tiến độ mục tiêu hôm nay, vẽ bằng SVG cho nhẹ. */
+/**
+ * Vòng tròn tiến độ, vẽ bằng SVG cho nhẹ.
+ *
+ * Nhãn và dòng phụ để bên ngoài truyền vào, nhờ vậy dùng chung được cho mục
+ * tiêu đọc mỗi ngày lẫn tiến độ thử thách.
+ */
 export function VongMucTieu({
   tiLe,
-  giayHomNay,
-  mucTieuPhut,
+  nhan,
+  phu,
+  co = 84,
 }: {
   tiLe: number;
-  giayHomNay: number;
-  mucTieuPhut: number;
+  nhan: string;
+  phu: string;
+  /** Đường kính vòng tròn tính bằng pixel. */
+  co?: number;
 }) {
-  const r = 34;
+  const r = co / 2 - 8;
   const chuVi = 2 * Math.PI * r;
 
   return (
@@ -20,11 +26,11 @@ export function VongMucTieu({
       className="flex items-center gap-4 rounded-xl border p-4"
       style={{ borderColor: "var(--vien)" }}
     >
-      <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden>
-        <circle cx="42" cy="42" r={r} fill="none" stroke="var(--nen-phu)" strokeWidth="8" />
+      <svg width={co} height={co} viewBox={`0 0 ${co} ${co}`} aria-hidden>
+        <circle cx={co / 2} cy={co / 2} r={r} fill="none" stroke="var(--nen-phu)" strokeWidth="8" />
         <circle
-          cx="42"
-          cy="42"
+          cx={co / 2}
+          cy={co / 2}
           r={r}
           fill="none"
           stroke="var(--nhan)"
@@ -32,19 +38,19 @@ export function VongMucTieu({
           strokeLinecap="round"
           strokeDasharray={chuVi}
           strokeDashoffset={chuVi * (1 - tiLe)}
-          transform="rotate(-90 42 42)"
+          transform={`rotate(-90 ${co / 2} ${co / 2})`}
         />
       </svg>
 
       <div>
         <p className="text-xs font-semibold uppercase" style={{ color: "var(--chu-mo)" }}>
-          Mục tiêu hôm nay
+          {nhan}
         </p>
         <p className="mt-1 text-xl font-bold tabular-nums">
           {Math.round(tiLe * 100)}%
         </p>
         <p className="text-xs" style={{ color: "var(--chu-mo)" }}>
-          {dinhDangThoiLuong(giayHomNay)} / {mucTieuPhut} phút
+          {phu}
         </p>
       </div>
     </div>

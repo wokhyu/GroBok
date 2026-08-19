@@ -29,6 +29,9 @@ export interface Book {
   cover?: Blob;
   addedAt: number;
   lastOpenedAt?: number;
+  /** Người dùng đánh dấu file này để chia sẻ với nhóm nội bộ. */
+  chiaSeNhom?: boolean;
+  nguoiTaiLenId?: string;
 }
 
 export interface Progress {
@@ -110,6 +113,9 @@ export interface GhiChep {
   riengTu: boolean;
   createdAt: number;
   thich: number;
+  /** Có khi ghi chép này được đăng kèm thành `BaiDang`; giữ để bảng tin khỏi
+   * hiện trùng và để xoá một lượt cả hai sau này. */
+  daDangId?: string;
 }
 
 export interface NguoiDung {
@@ -138,12 +144,20 @@ export interface BaiDang {
   id: string;
   tacGiaId: string;
   sachRef?: SachRef;
-  kieu: KieuGhiChep | "chia-se";
+  kieu: KieuGhiChep | "chia-se" | "hoi-sach";
   noiDung: string;
   createdAt: number;
   thich: number;
   daThich?: boolean;
   binhLuan: BinhLuan[];
+  /** Id trong bảng `anh`. Bài đăng cũ không có trường này nên để tuỳ chọn. */
+  anhIds?: string[];
+  /** Chấm sao kèm bài, 1..5. */
+  diem?: number;
+  /** Có thì bài chỉ hiện trong câu lạc bộ đó, không ra bảng tin chung. */
+  clbId?: string;
+  /** Thẻ `#tu-khoa` tách ra từ nội dung, đã bỏ dấu thăng. */
+  hashtag?: string[];
 }
 
 /** `id` là `${nguoiTheoDoi}|${nguoiDuocTheoDoi}` để khỏi cần khoá phức hợp. */
@@ -163,8 +177,52 @@ export interface CauLacBo {
   lich: string;
   thanhVienIds: string[];
   daThamGia?: boolean;
-  /** Vài lời trao đổi trong nhóm. Người dùng góp thêm được, lưu ngay tại máy. */
-  thaoLuan: BinhLuan[];
+  createdAt: number;
+  /** Nội quy nhóm, giữ nguyên xuống dòng khi hiển thị. */
+  noiQuy?: string;
+  hashtag?: string[];
+  anhBiaId?: string;
+  /** Người lập nhóm; hiện chưa dùng để phân quyền, chỉ để hiển thị. */
+  quanTriId?: string;
+}
+
+/**
+ * Ảnh người dùng đính vào bài đăng.
+ *
+ * Lưu Blob đã nén sẵn ở tầng giao diện (WebP, cạnh dài ≤ 1600px) chứ không lưu
+ * file gốc: ảnh chụp từ điện thoại tầm 4–8MB, vài chục ảnh là đầy hạn mức
+ * IndexedDB của trình duyệt.
+ */
+export interface Anh {
+  id: string;
+  blob: Blob;
+  rong: number;
+  cao: number;
+  taoLuc: number;
+}
+
+export type LoaiMucTieu = "so-cuon" | "so-phut";
+
+export interface ThachThuc {
+  id: string;
+  ten: string;
+  moTa: string;
+  anhBiaId?: string;
+  loaiMucTieu: LoaiMucTieu;
+  mucTieu: number;
+  /** 'YYYY-MM-DD' cho khớp `ReadingSession.date`, tính cả hai đầu. */
+  batDau: string;
+  ketThuc: string;
+  nguoiTaoId: string;
+  thanhVienIds: string[];
+  createdAt: number;
+}
+
+export interface TinNhanClb {
+  id: string;
+  clbId: string;
+  tacGiaId: string;
+  noiDung: string;
   createdAt: number;
 }
 
@@ -180,6 +238,8 @@ export interface Settings {
   /** Thể loại người dùng quan tâm, chọn ở màn hình chào lần đầu. */
   interests: string[];
   daOnboard: boolean;
+  /** Số cuốn muốn đọc xong trong năm. */
+  mucTieuNam: number;
 }
 
 export const CAI_DAT_MAC_DINH: Settings = {
@@ -194,6 +254,7 @@ export const CAI_DAT_MAC_DINH: Settings = {
   dailyGoalMinutes: 20,
   interests: [],
   daOnboard: false,
+  mucTieuNam: 12,
 };
 
 /** Id của chính người dùng trong bảng `nguoiDung`. */
@@ -213,6 +274,9 @@ const db = new Dexie("grobok") as Dexie & {
   baiDang: EntityTable<BaiDang, "id">;
   theoDoi: EntityTable<TheoDoi, "id">;
   cauLacBo: EntityTable<CauLacBo, "id">;
+  anh: EntityTable<Anh, "id">;
+  thachThuc: EntityTable<ThachThuc, "id">;
+  chatClb: EntityTable<TinNhanClb, "id">;
 };
 
 db.version(1).stores({
@@ -234,6 +298,14 @@ db.version(2).stores({
   baiDang: "id, tacGiaId, sachRef, createdAt",
   theoDoi: "id, nguoiTheoDoi, nguoiDuocTheoDoi",
   cauLacBo: "id, createdAt",
+});
+
+// Các trường thêm vào BaiDang, CauLacBo, Book và Settings ở version 3 đều tuỳ
+// chọn nên không cần hàm upgrade: bản ghi cũ đọc ra vẫn hợp lệ.
+db.version(3).stores({
+  anh: "id, taoLuc",
+  thachThuc: "id, batDau, ketThuc, createdAt",
+  chatClb: "id, clbId, createdAt",
 });
 
 export { db };

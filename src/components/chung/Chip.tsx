@@ -34,7 +34,9 @@ export function Chip({
       type="button"
       onClick={onClick}
       aria-pressed={chon}
-      className={`${lop} font-medium transition-colors`}
+      // min-h-11: chip tĩnh chỉ là nhãn nên để nhỏ, còn chip bấm được phải đủ
+      // 44px cho ngón tay trên màn hình điện thoại.
+      className={`${lop} inline-flex min-h-11 items-center font-medium transition-colors`}
       style={kieu}
     >
       {nhan}

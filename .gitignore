@@ -42,3 +42,6 @@ next-env.d.ts
 
 # worker của pdf.js, được copy tự động trước mỗi lần dev/build
 /public/pdf.worker.min.mjs
+
+# ảnh chụp màn hình app tham khảo, chỉ để trên máy
+/Flybook/

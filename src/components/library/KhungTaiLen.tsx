@@ -85,7 +85,7 @@ export function KhungTaiLen({ onXong }: Props) {
           type="button"
           disabled={dangXuLy}
           onClick={() => inputRef.current?.click()}
-          className="rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50"
+          className="min-h-11 rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50"
           style={{ background: "var(--nhan)", color: "#fff" }}
         >
           Chọn file

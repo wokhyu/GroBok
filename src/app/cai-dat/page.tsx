@@ -40,7 +40,7 @@ export default function TrangCaiDat() {
               key={t.gia_tri}
               type="button"
               onClick={() => capNhat({ theme: t.gia_tri })}
-              className="rounded-lg border px-4 py-2 text-sm"
+              className="min-h-11 rounded-lg border px-4 py-2 text-sm"
               style={{
                 borderColor:
                   caiDat.theme === t.gia_tri ? "var(--nhan)" : "var(--vien)",
@@ -64,7 +64,7 @@ export default function TrangCaiDat() {
                 dailyGoalMinutes: Math.max(1, Number(e.target.value) || 1),
               })
             }
-            className="w-24 rounded-lg border px-3 py-2 text-sm"
+            className="w-24 min-h-11 rounded-lg border px-3 py-2 text-sm"
             style={{
               borderColor: "var(--vien)",
               background: "var(--nen-phu)",
@@ -77,6 +77,33 @@ export default function TrangCaiDat() {
         </label>
         <p className="mt-2 text-xs" style={{ color: "var(--chu-mo)" }}>
           Một ngày được tính vào chuỗi khi bạn đọc từ 1 phút trở lên.
+        </p>
+      </Muc>
+
+      <Muc tieuDe="Mục tiêu số cuốn mỗi năm">
+        <label className="flex items-center gap-3">
+          <input
+            type="number"
+            min={1}
+            max={365}
+            value={caiDat.mucTieuNam}
+            onChange={(e) =>
+              capNhat({ mucTieuNam: Math.max(1, Number(e.target.value) || 1) })
+            }
+            className="w-24 min-h-11 rounded-lg border px-3 py-2 text-sm"
+            style={{
+              borderColor: "var(--vien)",
+              background: "var(--nen-phu)",
+              color: "var(--chu)",
+            }}
+          />
+          <span className="text-sm" style={{ color: "var(--chu-mo)" }}>
+            cuốn mỗi năm
+          </span>
+        </label>
+        <p className="mt-2 text-xs" style={{ color: "var(--chu-mo)" }}>
+          Vòng mục tiêu ở trang hồ sơ đếm những cuốn bạn chuyển sang “đã đọc”
+          trong năm nay.
         </p>
       </Muc>
 
@@ -113,7 +140,7 @@ export default function TrangCaiDat() {
             <select
               value={caiDat.ttsVoiceUri ?? giongViet[0]?.voiceURI ?? ""}
               onChange={(e) => capNhat({ ttsVoiceUri: e.target.value })}
-              className="w-full rounded-lg border px-3 py-2 text-sm"
+              className="w-full min-h-11 rounded-lg border px-3 py-2 text-sm"
               style={{
                 borderColor: "var(--vien)",
                 background: "var(--nen-phu)",
@@ -159,7 +186,7 @@ export default function TrangCaiDat() {
         <button
           type="button"
           onClick={() => void xoaToanBo()}
-          className="mt-4 rounded-lg border px-4 py-2 text-sm"
+          className="mt-4 min-h-11 rounded-lg border px-4 py-2 text-sm"
           style={{ borderColor: "var(--vien)", color: "#b91c1c" }}
         >
           Xoá toàn bộ dữ liệu

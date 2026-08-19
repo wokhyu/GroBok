@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LUOI_SACH, TheSach } from "@/components/chung/TheSach";
 import type { GiaSach, MucGiaSach, TrangThaiDoc } from "@/lib/db";
 import { demTheoTrangThai, nhanTrangThai, TRANG_THAI } from "@/lib/giaSach";
@@ -18,6 +18,16 @@ export default function TrangGiaSach() {
 
   const [tenGiaMoi, setTenGiaMoi] = useState("");
   const [bieuTuongMoi, setBieuTuongMoi] = useState("📚");
+  const oTenGia = useRef<HTMLInputElement>(null);
+
+  // Nút tạo nội dung dẫn tới `/gia-sach?tao=1`; đưa thẳng người dùng xuống ô
+  // đặt tên thay vì bắt họ tự cuộn tìm. Đọc từ `location` chứ không dùng
+  // `useSearchParams` để trang này khỏi cần bọc thêm một lớp Suspense.
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has("tao")) return;
+    oTenGia.current?.scrollIntoView({ block: "center" });
+    oTenGia.current?.focus();
+  }, []);
 
   const napLai = useCallback(async () => {
     // Sách trong giá có thể trỏ tới danh mục dựng sẵn, nên phải đợi dữ liệu mẫu
@@ -188,6 +198,7 @@ export default function TrangGiaSach() {
             }}
           />
           <input
+            ref={oTenGia}
             value={tenGiaMoi}
             onChange={(e) => setTenGiaMoi(e.target.value)}
             placeholder="Tên giá mới"

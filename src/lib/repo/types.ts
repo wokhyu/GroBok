@@ -1,4 +1,5 @@
 import type {
+  Anh,
   BaiDang,
   BinhLuan,
   Book,
@@ -13,6 +14,8 @@ import type {
   SachDanhMuc,
   SachRef,
   Settings,
+  ThachThuc,
+  TinNhanClb,
   TrangThaiDoc,
 } from "@/lib/db";
 
@@ -30,6 +33,11 @@ export interface KhoDuLieu {
   laySach(id: string): Promise<Book | undefined>;
   xoaSach(id: string): Promise<void>;
   danhDauVuaMo(id: string): Promise<void>;
+  /**
+   * Bật/tắt cờ chia sẻ file trong nhóm. Đợt này chỉ ghi trong máy: chưa có
+   * đường truyền thật, file vẫn nằm nguyên trong IndexedDB của người dùng.
+   */
+  datChiaSeSach(id: string, chiaSe: boolean): Promise<void>;
 
   luuTienDo(tienDo: Progress): Promise<void>;
   layTienDo(bookId: string): Promise<Progress | undefined>;
@@ -97,7 +105,27 @@ export interface KhoDuLieu {
   layCauLacBo(): Promise<CauLacBo[]>;
   layMotCauLacBo(id: string): Promise<CauLacBo | undefined>;
   datThamGiaCauLacBo(id: string, thamGia: boolean): Promise<void>;
-  themThaoLuan(clbId: string, bl: BinhLuan): Promise<void>;
+  /** Bài đăng riêng của một câu lạc bộ, mới nhất trước. */
+  layBaiDangCuaClb(clbId: string): Promise<BaiDang[]>;
+
+  // --- Ảnh đính kèm bài đăng ---
+
+  themAnh(anh: Anh): Promise<void>;
+  layAnh(id: string): Promise<Anh | undefined>;
+  layNhieuAnh(ids: string[]): Promise<Map<string, Anh>>;
+  xoaAnh(id: string): Promise<void>;
+
+  // --- Thử thách đọc ---
+
+  layThachThuc(): Promise<ThachThuc[]>;
+  layMotThachThuc(id: string): Promise<ThachThuc | undefined>;
+  themThachThuc(tt: ThachThuc): Promise<void>;
+  datThamGiaThachThuc(id: string, thamGia: boolean): Promise<void>;
+
+  // --- Chat câu lạc bộ ---
+
+  layChatClb(clbId: string): Promise<TinNhanClb[]>;
+  guiChatClb(tn: TinNhanClb): Promise<void>;
 
   /** Xoá sạch dữ liệu mẫu để nạp lại từ đầu. Không đụng tới sách người dùng tải lên. */
   xoaDuLieuMau(): Promise<void>;

@@ -1,8 +1,12 @@
 import type { ReactNode } from "react";
 
 /**
- * Năm khu vực chính của ứng dụng. Thanh tab dưới đáy (điện thoại) và thanh bên
+ * Bốn khu vực chính của ứng dụng. Thanh tab dưới đáy (điện thoại) và thanh bên
  * trái (máy tính) đọc chung mảng này, nên không thể lệch nhau.
+ *
+ * Bốn chứ không phải năm vì nút tạo nội dung nằm chính giữa thanh tab, chia hai
+ * mục mỗi bên. Giá sách và thư viện gom vào mục Cá nhân — đó là nơi người dùng
+ * đi tìm sách của chính mình.
  *
  * `khop` liệt kê các tiền tố đường dẫn thuộc về mục đó — ví dụ trang chi tiết
  * sách `/sach/<id>` vẫn tính là đang ở Khám phá.
@@ -44,29 +48,6 @@ export const MUC_DIEU_HUONG: MucDieuHuong[] = [
     ),
   },
   {
-    href: "/kham-pha",
-    nhan: "Khám phá",
-    khop: ["/kham-pha", "/sach"],
-    icon: (
-      <Svg>
-        <circle cx="11" cy="11" r="7" />
-        <path d="m20 20-3.6-3.6" />
-      </Svg>
-    ),
-  },
-  {
-    href: "/gia-sach",
-    nhan: "Giá sách",
-    khop: ["/gia-sach", "/thu-vien"],
-    icon: (
-      <Svg>
-        <path d="M5 4h5v16H5z" />
-        <path d="M10 4h5v16h-5z" />
-        <path d="m15.5 5.2 3.4.9-3 14-3.4-.9" />
-      </Svg>
-    ),
-  },
-  {
     href: "/cong-dong",
     nhan: "Cộng đồng",
     khop: ["/cong-dong", "/nguoi-dung"],
@@ -80,9 +61,20 @@ export const MUC_DIEU_HUONG: MucDieuHuong[] = [
     ),
   },
   {
+    href: "/kham-pha",
+    nhan: "Khám phá",
+    khop: ["/kham-pha", "/sach"],
+    icon: (
+      <Svg>
+        <path d="M12 6.5C10.5 5 8.5 4.5 4 4.5v13c4.5 0 6.5.5 8 2 1.5-1.5 3.5-2 8-2v-13c-4.5 0-6.5.5-8 2z" />
+        <path d="M12 6.5v13" />
+      </Svg>
+    ),
+  },
+  {
     href: "/toi",
     nhan: "Cá nhân",
-    khop: ["/toi", "/cai-dat"],
+    khop: ["/toi", "/cai-dat", "/gia-sach", "/thu-vien"],
     icon: (
       <Svg>
         <circle cx="12" cy="8" r="3.6" />

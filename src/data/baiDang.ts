@@ -8,7 +8,7 @@
  * dữ liệu nạp lúc nào thì bảng tin mới tới lúc đó, thay vì luôn hiện "3 năm trước".
  */
 
-import type { KieuGhiChep } from "@/lib/db";
+import type { KieuBaiDang } from "@/lib/ghiChep";
 
 export interface BinhLuanMau {
   tacGiaId: string;
@@ -21,11 +21,13 @@ export interface BaiDangMau {
   tacGiaId: string;
   /** Id sách trong `SACH_MAU`. Bỏ trống nếu bài không gắn với cuốn nào. */
   sachId?: string;
-  kieu: KieuGhiChep | "chia-se";
+  kieu: KieuBaiDang;
   noiDung: string;
   phutTruoc: number;
   thich: number;
   binhLuan?: BinhLuanMau[];
+  /** Thẻ trong thân bài; dùng để nối bài với thử thách cùng tên thẻ. */
+  hashtag?: string[];
 }
 
 export const BAI_DANG_MAU: BaiDangMau[] = [
@@ -428,5 +430,71 @@ export const BAI_DANG_MAU: BaiDangMau[] = [
       "Đặt lại mục tiêu xuống 20 phút một ngày thay vì 60. Ba tuần liền không đứt, lần đầu tiên làm được như vậy.",
     phutTruoc: 5600,
     thich: 41,
+  },
+  {
+    id: "bd-33",
+    tacGiaId: "khanh-chi",
+    kieu: "hoi-sach",
+    noiDung:
+      "Mọi người gợi ý giúp em một cuốn đọc được trên xe buýt với ạ. Em say xe nên cần loại chương ngắn, đọc mười phút bỏ xuống vẫn không mất mạch.",
+    phutTruoc: 90,
+    thich: 12,
+    binhLuan: [
+      {
+        tacGiaId: "ba-tuan",
+        noiDung: "Truyện ngắn Nguyễn Huy Thiệp đi bạn, mỗi truyện gọn một chặng.",
+        phutTruoc: 70,
+      },
+      {
+        tacGiaId: "phuong-vy",
+        noiDung: "Mình hay đọc tản văn trên xe, dễ vào hơn tiểu thuyết nhiều.",
+        phutTruoc: 55,
+      },
+    ],
+  },
+  {
+    id: "bd-34",
+    tacGiaId: "tuan-kiet",
+    kieu: "hoi-sach",
+    noiDung:
+      "Có ai biết cuốn nào nói về nghề lập trình mà không phải sách kỹ thuật không? Kiểu chuyện nghề, người thật việc thật ấy.",
+    phutTruoc: 340,
+    thich: 9,
+  },
+  {
+    id: "bd-35",
+    tacGiaId: "phuong-vy",
+    kieu: "hoi-sach",
+    noiDung:
+      "Sắp có chuyến tàu mười bảy tiếng. Xin một cuốn dày, đọc chậm được, càng buồn càng tốt.",
+    phutTruoc: 900,
+    thich: 15,
+    binhLuan: [
+      {
+        tacGiaId: "ngoc-tram",
+        noiDung: "Sống mòn. Đúng chuẩn buồn mà không bi luỵ.",
+        phutTruoc: 860,
+      },
+    ],
+  },
+  {
+    id: "bd-36",
+    tacGiaId: "phuong-vy",
+    sachId: "canh-dong-bat-tan",
+    kieu: "chia-se",
+    noiDung:
+      "Cuốn thứ nhất trong tháng đã xong. #thang-nay-ba-cuon Hai cuốn nữa, chắc chọn loại mỏng cho chắc ăn.",
+    phutTruoc: 400,
+    thich: 19,
+    hashtag: ["thang-nay-ba-cuon"],
+  },
+  {
+    id: "bd-37",
+    tacGiaId: "thu-hien",
+    kieu: "mot-dong",
+    noiDung: "Tối nay đọc đủ hai mươi phút, không nhiều nhưng không đứt. #hai-muoi-phut-moi-toi",
+    phutTruoc: 200,
+    thich: 23,
+    hashtag: ["hai-muoi-phut-moi-toi"],
   },
 ];

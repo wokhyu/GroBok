@@ -5,7 +5,7 @@
  * tiền tố `dm:` khi nạp.
  */
 
-export interface ThaoLuanMau {
+export interface TinNhanMau {
   tacGiaId: string;
   noiDung: string;
   /** Bao nhiêu phút trước lúc nạp dữ liệu; `lib/seed.ts` đổi thành mốc thật. */
@@ -18,8 +18,14 @@ export interface CauLacBoMau {
   moTa: string;
   lich: string;
   sachId?: string;
+  /** Người lập nhóm, luôn nằm trong `thanhVienIds`. */
+  quanTriId: string;
   thanhVienIds: string[];
-  thaoLuan?: ThaoLuanMau[];
+  /** Nội quy hiện thành khối riêng ở tab Trang chủ, giữ nguyên xuống dòng. */
+  noiQuy: string;
+  hashtag: string[];
+  /** Dòng chat của nhóm, cũ nhất trước. */
+  chat?: TinNhanMau[];
 }
 
 export const CAU_LAC_BO_MAU: CauLacBoMau[] = [
@@ -29,9 +35,12 @@ export const CAU_LAC_BO_MAU: CauLacBoMau[] = [
     moTa:
       "Mỗi tháng một tác phẩm trong nước, ưu tiên những cuốn hồi phổ thông ai cũng học nhưng chưa ai đọc hết. Buổi sinh hoạt chỉ bàn về văn bản, không bàn về đề thi.",
     lich: "Tối thứ Năm cuối tháng",
+    quanTriId: "ba-tuan",
+    hashtag: ["van-hoc-viet", "doc-cham", "sach-giao-khoa"],
+    noiQuy: "1. Đọc tới đâu bàn tới đó, không tra tóm tắt trên mạng rồi vào nói như đã đọc.\n2. Chê sách thoải mái, chê người đọc thì không.\n3. Trích dẫn nhớ ghi số trang để mọi người dò lại.",
     sachId: "song-mon",
     thanhVienIds: ["mai-linh", "ba-tuan", "ngoc-tram", "khanh-chi"],
-    thaoLuan: [
+    chat: [
       {
         tacGiaId: "ba-tuan",
         noiDung:
@@ -57,8 +66,11 @@ export const CAU_LAC_BO_MAU: CauLacBoMau[] = [
     moTa:
       "Không có sách bắt buộc. Mỗi tối vào báo mình đọc được bao nhiêu phút, ai đứt chuỗi thì kể lý do cho vui. Hợp với người bận và hay bỏ dở.",
     lich: "Hằng ngày, báo trước 23 giờ",
+    quanTriId: "lan-huong",
+    hashtag: ["doc-moi-toi", "chuoi-ngay", "doc-it-ma-deu"],
+    noiQuy: "1. Mỗi tối vào báo số phút, không cần báo tên sách.\n2. Đứt chuỗi thì kể lý do, không ai phạt ai.\n3. Không rủ nhau thức khuya để đọc cho đủ chỉ tiêu.",
     thanhVienIds: ["lan-huong", "thu-hien", "phuong-vy", "khanh-chi", "ngoc-tram"],
-    thaoLuan: [
+    chat: [
       {
         tacGiaId: "thu-hien",
         noiDung: "Tối qua được 22 phút. Ngày thứ chín liên tiếp, không dám khoe to.",
@@ -78,9 +90,12 @@ export const CAU_LAC_BO_MAU: CauLacBoMau[] = [
     moTa:
       "Trinh thám và kinh dị. Luật duy nhất: mọi bình luận về nửa sau cuốn sách phải để trong phần ẩn. Vi phạm hai lần thì mời ra.",
     lich: "Tối thứ Bảy hai tuần một lần",
+    quanTriId: "duc-anh",
+    hashtag: ["trinh-tham", "kinh-di", "khong-spoil"],
+    noiQuy: "1. Mọi chi tiết sau chương 8 phải để trong phần ẩn.\n2. Đoán hung thủ được, khẳng định hung thủ thì không.\n3. Vi phạm hai lần thì mời ra khỏi nhóm.",
     sachId: "phia-sau-nghi-can-x",
     thanhVienIds: ["duc-anh", "tuan-kiet", "quang-huy"],
-    thaoLuan: [
+    chat: [
       {
         tacGiaId: "duc-anh",
         noiDung:
@@ -100,9 +115,12 @@ export const CAU_LAC_BO_MAU: CauLacBoMau[] = [
     moTa:
       "Đọc sách phổ biến khoa học và cùng nhau tra lại những chỗ nghi ngờ. Ai học đúng ngành thì làm người giải thích chứ không làm người chấm điểm.",
     lich: "Sáng Chủ nhật đầu tháng",
+    quanTriId: "minh-triet",
+    hashtag: ["khoa-hoc-thuong-thuc", "hoi-gi-cung-duoc"],
+    noiQuy: "1. Hỏi câu cơ bản là bình thường, cười người hỏi mới là lạ.\n2. Dẫn số liệu thì kèm nguồn.\n3. Người trong ngành vào để giải thích, không phải để chấm điểm.",
     sachId: "sung-vi-trung-va-thep",
     thanhVienIds: ["quang-huy", "minh-triet", "hoang-nam"],
-    thaoLuan: [
+    chat: [
       {
         tacGiaId: "minh-triet",
         noiDung:
@@ -117,9 +135,12 @@ export const CAU_LAC_BO_MAU: CauLacBoMau[] = [
     moTa:
       "Dành cho phụ huynh và giáo viên: chọn sách thiếu nhi, thử đọc to, rồi kể lại xem bọn trẻ phản ứng thế nào. Phần hay nhất luôn là phần kể lại.",
     lich: "Chiều thứ Bảy hằng tuần",
+    quanTriId: "ngoc-tram",
+    hashtag: ["sach-thieu-nhi", "doc-to", "cha-me-va-giao-vien"],
+    noiQuy: "1. Kể lại phản ứng của bọn trẻ, đừng chỉ tóm tắt nội dung sách.\n2. Không đăng ảnh mặt trẻ em, kể cả con mình.\n3. Sách gây tranh cãi vẫn bàn được, miễn nói rõ vì sao.",
     sachId: "totto-chan",
     thanhVienIds: ["ngoc-tram", "lan-huong", "mai-linh"],
-    thaoLuan: [
+    chat: [
       {
         tacGiaId: "ngoc-tram",
         noiDung:
@@ -139,9 +160,12 @@ export const CAU_LAC_BO_MAU: CauLacBoMau[] = [
     moTa:
       "Câu lạc bộ cho người đọc nhanh: mỗi tuần chốt một cuốn dưới ba trăm trang, tối Chủ nhật mỗi người nói đúng ba phút. Ai không đọc kịp vẫn được vào nghe.",
     lich: "Tối Chủ nhật hằng tuần",
+    quanTriId: "hoang-nam",
+    hashtag: ["doc-nhanh", "moi-tuan-mot-cuon", "duoi-300-trang"],
+    noiQuy: "1. Chốt sách vào tối thứ Hai, sau đó không đổi.\n2. Mỗi người nói đúng ba phút, quá giờ là bị cắt.\n3. Chưa đọc kịp vẫn vào nghe được, chỉ xin đừng hỏi kết thúc.",
     sachId: "nha-gia-kim",
     thanhVienIds: ["phuong-vy", "hoang-nam", "tuan-kiet", "duc-anh", "minh-triet"],
-    thaoLuan: [
+    chat: [
       {
         tacGiaId: "hoang-nam",
         noiDung: "Tuần này chốt Nhà giả kim. Ngắn, ai cũng kịp, không ai có cớ.",
