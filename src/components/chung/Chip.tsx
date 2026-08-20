@@ -10,16 +10,21 @@ export function Chip({
   nhan,
   chon,
   onClick,
+  co = "vua",
 }: {
   nhan: string;
   chon?: boolean;
   onClick?: () => void;
+  /** "nho" là nhãn phụ (sở thích, hashtag), "vua" là chip bấm được. */
+  co?: "nho" | "vua";
 }) {
   const kieu = {
-    background: chon ? "var(--nhan)" : "var(--nhan-mo)",
-    color: chon ? "#fff" : "var(--chu)",
+    background: chon ? "var(--nhan)" : "var(--nen-phu)",
+    color: chon ? "var(--chu-nhat)" : "var(--chu)",
   };
-  const lop = "rounded-full px-3 py-1.5 text-sm whitespace-nowrap";
+  const lop = `rounded-full whitespace-nowrap ${
+    co === "nho" ? "px-2.5 py-1 text-[13px]" : "px-3.5 py-1.5 text-sm"
+  }`;
 
   if (!onClick) {
     return (

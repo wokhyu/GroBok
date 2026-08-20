@@ -7,6 +7,7 @@ import {
   type SachDanhMuc,
   type ThachThuc,
   type TheoDoi,
+  type ThongBao,
   type TinNhanClb,
 } from "@/lib/db";
 import { chuanHoaTimKiem } from "@/lib/vietnamese";
@@ -16,6 +17,7 @@ import { NGUOI_DUNG_MAU } from "@/data/nguoiDung";
 import { BAI_DANG_MAU } from "@/data/baiDang";
 import { CAU_LAC_BO_MAU } from "@/data/cauLacBo";
 import { THACH_THUC_MAU } from "@/data/thachThuc";
+import { THONG_BAO_MAU } from "@/data/thongBao";
 import { congNgay, ngayDiaPhuong } from "@/lib/stats";
 
 /**
@@ -39,6 +41,7 @@ async function chay(): Promise<void> {
     await vaCauLacBo();
     await vaThachThuc();
     await vaBaiDangMau();
+    await vaThongBao();
     return;
   }
 
@@ -128,6 +131,7 @@ async function chay(): Promise<void> {
       db.chatClb,
       db.thachThuc,
       db.theoDoi,
+      db.thongBao,
     ],
     async () => {
       await Promise.all([
@@ -138,6 +142,7 @@ async function chay(): Promise<void> {
         db.chatClb.bulkPut(chatClb),
         db.thachThuc.bulkPut(thachThuc),
         db.theoDoi.bulkPut(theoDoi),
+        db.thongBao.bulkPut(dungThongBao(bayGio)),
       ]);
     },
   );
@@ -245,6 +250,29 @@ function dungThachThuc(bayGio: number): ThachThuc[] {
 async function vaThachThuc(): Promise<void> {
   if ((await db.thachThuc.count()) > 0) return;
   await db.thachThuc.bulkPut(dungThachThuc(Date.now()));
+}
+
+function dungThongBao(bayGio: number): ThongBao[] {
+  return THONG_BAO_MAU.map((t) => ({
+    id: t.id,
+    kieu: t.kieu,
+    tuNguoiId: t.tuNguoiId,
+    href: t.href,
+    noiDung: t.noiDung,
+    daDoc: false,
+    createdAt: bayGio - t.phutTruoc * 60_000,
+  }));
+}
+
+/**
+ * Nạp thông báo mẫu.
+ *
+ * Chỉ nạp khi bảng rỗng: người dùng đã đọc hết rồi thì không dựng lại chấm đỏ
+ * ở mỗi lần mở app.
+ */
+async function vaThongBao(): Promise<void> {
+  if ((await db.thongBao.count()) > 0) return;
+  await db.thongBao.bulkPut(dungThongBao(Date.now()));
 }
 
 /** Cho phép nạp lại sau khi người dùng xoá sạch dữ liệu ở trang cài đặt. */

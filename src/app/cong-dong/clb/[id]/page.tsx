@@ -4,8 +4,13 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, use, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Avatar } from "@/components/chung/Avatar";
+import { DaiNgan } from "@/components/chung/DaiNgan";
 import { useNhieuAnh } from "@/components/chung/LuoiAnh";
+import { ThanhTabNgang } from "@/components/chung/ThanhTabNgang";
 import { TheGhiChep } from "@/components/chung/TheGhiChep";
+import { TieuDeMuc } from "@/components/chung/TieuDeMuc";
+import { HeaderApp } from "@/components/khung/HeaderApp";
+import { KHUNG_TRANG } from "@/components/khung/khungTrang";
 import {
   TAB_CLB,
   gomAnhCuaClb,
@@ -22,6 +27,7 @@ import {
   type NguoiDung,
   type TinNhanClb,
 } from "@/lib/db";
+import { chuyenSac } from "@/lib/mauNen";
 import { kho } from "@/lib/repo";
 import { duongDanSach, taiNhieuSach, taiSach, type SachHienThi } from "@/lib/sachRef";
 import { napDuLieuMau } from "@/lib/seed";
@@ -36,7 +42,7 @@ export default function TrangMotCauLacBo({
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-3xl px-4 py-8">
+        <div className={`${KHUNG_TRANG} py-8`}>
           <p style={{ color: "var(--chu-mo)" }}>Đang mở…</p>
         </div>
       }
@@ -123,7 +129,7 @@ function NoiDungClb({ id }: { id: string }) {
 
   if (clb === undefined) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-8">
+      <div className={`${KHUNG_TRANG} py-8`}>
         <p style={{ color: "var(--chu-mo)" }}>Đang mở…</p>
       </div>
     );
@@ -131,7 +137,7 @@ function NoiDungClb({ id }: { id: string }) {
 
   if (clb === null) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-8">
+      <div className={`${KHUNG_TRANG} py-8`}>
         <p className="mb-3">Không tìm thấy câu lạc bộ này.</p>
         <Link href="/cong-dong/clb" style={{ color: "var(--nhan)" }}>
           Về danh sách câu lạc bộ
@@ -144,176 +150,273 @@ function NoiDungClb({ id }: { id: string }) {
   const tomTat = tomTatClb(clb, baiDang, chat);
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6">
-      <Link
-        href="/cong-dong/clb"
-        className="mb-4 inline-flex min-h-11 items-center text-sm"
-        style={{ color: "var(--nhan)" }}
-      >
-        ← Câu lạc bộ
-      </Link>
+    <>
+      <HeaderApp
+        tieuDe={clb.ten}
+        giua
+        quayLai="/cong-dong/clb"
+        macDinh={false}
+        hanhDong={<NutChiaSeNhom ten={clb.ten} />}
+      />
 
-      <header className="mb-4">
-        <h1 className="text-2xl font-bold tracking-tight">{clb.ten}</h1>
-        <p className="mt-1 text-sm" style={{ color: "var(--chu-mo)" }}>
-          {tomTat.soThanhVien} thành viên · {tomTat.soBai} bài · hoạt động{" "}
-          {moTaThoiGian(tomTat.hoatDongLuc)}
-        </p>
+      <div className={KHUNG_TRANG}>
+        <ThanhTabNgang
+          muc={TAB_CLB.map((t) => ({
+            khoa: t.ma,
+            nhan:
+              t.ma === "anh" && anhCuaNhom.length > 0
+                ? `${t.nhan} ${anhCuaNhom.length}`
+                : t.nhan,
+            href: `/cong-dong/clb/${id}?tab=${t.ma}`,
+          }))}
+          dangMo={tab}
+        />
 
-        {clb.hashtag && clb.hashtag.length > 0 && (
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {clb.hashtag.map((h) => (
-              <li
-                key={h}
-                className="rounded-lg px-2 py-1 text-xs font-medium"
-                style={{ background: "var(--nhan-mo)", color: "var(--nhan)" }}
-              >
-                #{h}
-              </li>
-            ))}
-          </ul>
+        {tab === "trang-chu" && (
+          <TabTrangChu
+            clb={clb}
+            tomTat={tomTat}
+            daVao={daVao}
+            sachChung={sachChung}
+            tenCua={tenCua}
+            onDoiThamGia={() => void doiThamGia()}
+          />
         )}
 
-        <button
-          type="button"
-          onClick={() => void doiThamGia()}
-          className="mt-3 min-h-[44px] rounded-xl px-5 text-sm font-medium"
-          style={
-            daVao
-              ? { border: "1px solid var(--vien)", color: "var(--chu)" }
-              : { background: "var(--nhan)", color: "#fff" }
-          }
+        {tab === "bai-dang" && (
+          <TabBaiDang
+            clbId={id}
+            daVao={daVao}
+            baiDang={baiDang}
+            sach={sach}
+            sachChung={sachChung}
+            tenCua={tenCua}
+            onThich={(baiId) => void doiThich(baiId)}
+          />
+        )}
+
+        {tab === "anh" && <TabAnh anhIds={anhCuaNhom} />}
+
+        {tab === "chat" && (
+          <TabChat
+            chat={chat}
+            daVao={daVao}
+            tenCua={tenCua}
+            onGui={(chu) => void guiTin(chu)}
+          />
+        )}
+      </div>
+
+      {/* Nút viết bài nổi trên nội dung, chỉ hiện với thành viên và chỉ ở hai
+          tab có bài — tab chat đã có ô nhập dính đáy, thêm nút nữa là chồng lên. */}
+      {daVao && (tab === "trang-chu" || tab === "bai-dang") && (
+        <Link
+          href={`/viet?clb=${id}`}
+          aria-label="Viết bài cho nhóm"
+          className="fixed right-4 bottom-24 z-30 flex h-14 w-14 items-center justify-center rounded-full text-3xl leading-none lg:bottom-8"
+          style={{
+            background: "var(--nhan)",
+            color: "var(--chu-nhat)",
+            boxShadow: "0 6px 16px color-mix(in srgb, var(--nhan) 45%, transparent)",
+          }}
         >
-          {daVao ? "Rời câu lạc bộ" : "Xin vào"}
-        </button>
-      </header>
-
-      <nav
-        className="mb-5 flex gap-1 overflow-x-auto border-b"
-        style={{ borderColor: "var(--vien)" }}
-      >
-        {TAB_CLB.map((t) => {
-          const dangMo = t.ma === tab;
-          return (
-            <Link
-              key={t.ma}
-              href={`/cong-dong/clb/${id}?tab=${t.ma}`}
-              scroll={false}
-              aria-current={dangMo ? "page" : undefined}
-              className="min-h-[44px] shrink-0 border-b-2 px-4 text-sm font-medium leading-[44px]"
-              style={{
-                borderColor: dangMo ? "var(--nhan)" : "transparent",
-                color: dangMo ? "var(--nhan)" : "var(--chu-mo)",
-              }}
-            >
-              {t.nhan}
-              {t.ma === "anh" && anhCuaNhom.length > 0
-                ? ` ${anhCuaNhom.length}`
-                : ""}
-            </Link>
-          );
-        })}
-      </nav>
-
-      {tab === "trang-chu" && (
-        <TabTrangChu
-          clb={clb}
-          sachChung={sachChung}
-          tenCua={tenCua}
-        />
+          +
+        </Link>
       )}
+    </>
+  );
+}
 
-      {tab === "bai-dang" && (
-        <TabBaiDang
-          clbId={id}
-          daVao={daVao}
-          baiDang={baiDang}
-          sach={sach}
-          sachChung={sachChung}
-          tenCua={tenCua}
-          onThich={(baiId) => void doiThich(baiId)}
-        />
+/**
+ * Chia sẻ nhóm: dùng bảng chia sẻ của hệ điều hành nếu có, không thì chép
+ * đường dẫn vào bộ nhớ tạm rồi báo ngay trên nút.
+ */
+function NutChiaSeNhom({ ten }: { ten: string }) {
+  const [daChep, setDaChep] = useState(false);
+
+  async function chiaSe() {
+    const duongDan = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: ten, url: duongDan });
+        return;
+      } catch {
+        // Người dùng đóng bảng chia sẻ: coi như không làm gì.
+        return;
+      }
+    }
+    await navigator.clipboard.writeText(duongDan);
+    setDaChep(true);
+    setTimeout(() => setDaChep(false), 2000);
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => void chiaSe()}
+      aria-label={daChep ? "Đã chép đường dẫn" : "Chia sẻ nhóm"}
+      className="flex h-11 items-center justify-center px-2"
+      style={daChep ? { color: "var(--nhan)" } : undefined}
+    >
+      {daChep ? (
+        <span className="text-[13px] font-semibold">Đã chép</span>
+      ) : (
+        <svg
+          viewBox="0 0 24 24"
+          className="h-6 w-6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.8}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+        >
+          <path d="M12 3v12M8.5 6.5 12 3l3.5 3.5" />
+          <path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6" />
+        </svg>
       )}
-
-      {tab === "anh" && <TabAnh anhIds={anhCuaNhom} />}
-
-      {tab === "chat" && (
-        <TabChat
-          chat={chat}
-          daVao={daVao}
-          tenCua={tenCua}
-          onGui={(chu) => void guiTin(chu)}
-        />
-      )}
-    </div>
+    </button>
   );
 }
 
 function TabTrangChu({
   clb,
+  tomTat,
+  daVao,
   sachChung,
   tenCua,
+  onDoiThamGia,
 }: {
   clb: CauLacBo;
+  tomTat: { soThanhVien: number; soBai: number; hoatDongLuc: number };
+  daVao: boolean;
   sachChung?: SachHienThi;
   tenCua: (id: string) => string;
+  onDoiThamGia: () => void;
 }) {
   return (
     <>
-      <p className="mb-4 whitespace-pre-line">{clb.moTa}</p>
+      {/* Ảnh bìa nhóm chưa có ảnh thật; dải màu sinh từ tên nhóm. */}
+      <div
+        className="-mx-4 aspect-[16/10]"
+        style={{ background: chuyenSac(clb.ten) }}
+        aria-hidden
+      />
 
-      <p className="mb-5 text-sm" style={{ color: "var(--chu-mo)" }}>
+      <div className="-mt-8 flex items-end gap-3">
+        <span className="relative">
+          <Avatar ten={clb.ten} co={64} />
+          <span
+            className="absolute -top-1 -right-1 text-lg"
+            aria-label="Nhóm có chủ nhóm"
+          >
+            👑
+          </span>
+        </span>
+      </div>
+
+      <h1 className="mt-3 text-[22px] leading-snug font-bold">{clb.ten}</h1>
+      <p className="mt-1 text-[13px]" style={{ color: "var(--chu-mo)" }}>
+        {tomTat.soThanhVien} thành viên · {tomTat.soBai} bài · hoạt động{" "}
+        {moTaThoiGian(tomTat.hoatDongLuc)}
+      </p>
+
+      {clb.hashtag && clb.hashtag.length > 0 && (
+        <ul className="mt-2 flex flex-wrap gap-2">
+          {clb.hashtag.map((h) => (
+            <li
+              key={h}
+              className="rounded-full px-3 py-1 text-[13px] font-semibold"
+              style={{ background: "var(--nhan-mo)", color: "var(--nhan)" }}
+            >
+              #{h}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <button
+        type="button"
+        onClick={onDoiThamGia}
+        className="mt-4 min-h-[48px] w-full rounded-xl text-sm font-semibold"
+        style={
+          daVao
+            ? { background: "var(--nen-phu)", color: "var(--chu-mo)" }
+            : { background: "var(--nhan)", color: "var(--chu-nhat)" }
+        }
+      >
+        {daVao ? "Rời câu lạc bộ" : "Xin vào nhóm"}
+      </button>
+
+      <p className="mt-4 text-[15px] whitespace-pre-line">{clb.moTa}</p>
+      <p className="mt-2 text-[13px]" style={{ color: "var(--chu-mo)" }}>
         Sinh hoạt: {clb.lich}
       </p>
 
       {sachChung && (
-        <section className="mb-5">
-          <h2 className="mb-2 text-lg font-semibold">Sách tháng này</h2>
-          <Link
-            href={duongDanSach(sachChung)}
-            className="block rounded-xl p-3"
-            style={{ background: "var(--nen-phu)" }}
-          >
-            <span className="block font-medium">{sachChung.title}</span>
-            <span className="block text-sm" style={{ color: "var(--chu-mo)" }}>
-              {sachChung.author}
-            </span>
-          </Link>
-        </section>
+        <>
+          <div className="mt-4">
+            <DaiNgan />
+          </div>
+          <section className="py-4">
+            <TieuDeMuc tieuDe="Sách tháng này" />
+            <Link
+              href={duongDanSach(sachChung)}
+              className="block rounded-2xl p-4"
+              style={{ background: "var(--nen-phu)" }}
+            >
+              <span className="block font-semibold">{sachChung.title}</span>
+              <span
+                className="block text-[13px]"
+                style={{ color: "var(--chu-mo)" }}
+              >
+                {sachChung.author}
+              </span>
+            </Link>
+          </section>
+        </>
       )}
 
       {clb.noiQuy && (
-        <section
-          className="mb-5 rounded-xl border p-4"
-          style={{ borderColor: "var(--vien)", background: "var(--nen-noi)" }}
-        >
-          <h2 className="mb-2 text-base font-semibold">📌 Nội quy nhóm</h2>
-          <p className="whitespace-pre-line text-sm">{clb.noiQuy}</p>
-        </section>
+        <>
+          <DaiNgan />
+          <section className="py-4">
+            <TieuDeMuc tieuDe="📌 Nội quy nhóm" />
+            <p
+              className="rounded-2xl p-4 text-[14px] whitespace-pre-line"
+              style={{ background: "var(--nen-phu)" }}
+            >
+              {clb.noiQuy}
+            </p>
+          </section>
+        </>
       )}
 
-      <section>
-        <h2 className="mb-3 text-lg font-semibold">
-          Thành viên ({clb.thanhVienIds.length})
-        </h2>
-        <ul className="flex flex-col gap-2">
+      <DaiNgan />
+
+      <section className="py-4">
+        <TieuDeMuc tieuDe={`Thành viên (${clb.thanhVienIds.length})`} />
+        <ul className="flex flex-col gap-3">
           {clb.thanhVienIds.map((v) => {
             const laQuanTri = v === clb.quanTriId;
             const ten = tenCua(v);
             return (
               <li key={v} className="flex items-center gap-3">
-                <Avatar ten={ten} co={36} />
+                <Avatar ten={ten} co={40} />
                 {v === TOI ? (
-                  <span className="text-sm">{ten} (bạn)</span>
+                  <span className="text-[15px]">{ten} (bạn)</span>
                 ) : (
-                  <Link href={`/nguoi-dung/${v}`} className="text-sm">
+                  <Link href={`/nguoi-dung/${v}`} className="text-[15px]">
                     {ten}
                   </Link>
                 )}
                 {laQuanTri && (
                   <span
-                    className="rounded-md px-2 py-0.5 text-xs font-medium"
-                    style={{ background: "var(--nhan-mo)", color: "var(--nhan)" }}
+                    className="rounded-full px-2 py-0.5 text-[12px] font-semibold"
+                    style={{
+                      background: "var(--nhan-mo)",
+                      color: "var(--nhan)",
+                    }}
                   >
                     👑 Chủ nhóm
                   </span>
@@ -348,11 +451,15 @@ function TabBaiDang({
     <>
       {sachChung && (
         <div
-          className="mb-4 rounded-xl border p-3 text-sm"
-          style={{ borderColor: "var(--nhan)", background: "var(--nhan-mo)" }}
+          className="mb-4 rounded-2xl p-4 text-[14px]"
+          style={{ background: "var(--nhan-mo)" }}
         >
           📌 Sách tháng này:{" "}
-          <Link href={duongDanSach(sachChung)} className="font-medium">
+          <Link
+            href={duongDanSach(sachChung)}
+            className="font-semibold"
+            style={{ color: "var(--nhan)" }}
+          >
             {sachChung.title}
           </Link>
         </div>
@@ -361,13 +468,13 @@ function TabBaiDang({
       {daVao ? (
         <Link
           href={`/viet?clb=${clbId}`}
-          className="mb-4 block min-h-[44px] rounded-xl border border-dashed px-4 text-sm leading-[44px]"
-          style={{ borderColor: "var(--vien)", color: "var(--chu-mo)" }}
+          className="mb-4 block min-h-[48px] rounded-xl px-4 text-[14px] leading-[48px]"
+          style={{ background: "var(--nen-phu)", color: "var(--chu-mo)" }}
         >
           ✍️ Viết bài cho nhóm…
         </Link>
       ) : (
-        <p className="mb-4 text-sm" style={{ color: "var(--chu-mo)" }}>
+        <p className="mb-4 text-[14px]" style={{ color: "var(--chu-mo)" }}>
           Xin vào câu lạc bộ rồi mới đăng bài được.
         </p>
       )}
@@ -377,10 +484,20 @@ function TabBaiDang({
           Nhóm chưa có bài nào. Bạn mở lời trước cũng được.
         </p>
       ) : (
-        <ul className="flex flex-col gap-3">
-          {baiDang.map((b) => (
+        <ul>
+          {baiDang.map((b, i) => (
             <li key={b.id}>
+              {i > 0 && <DaiNgan day={1} />}
+              {b.hashtag && b.hashtag.length > 0 && (
+                <p
+                  className="pt-4 text-[13px] font-semibold"
+                  style={{ color: "var(--nhan)" }}
+                >
+                  {b.hashtag.map((h) => `#${h}`).join(" ")}
+                </p>
+              )}
               <TheGhiChep
+                kieuThe="bang-tin"
                 tenTacGia={tenCua(b.tacGiaId)}
                 tacGiaId={b.tacGiaId === TOI ? undefined : b.tacGiaId}
                 kieu={b.kieu}
@@ -394,6 +511,14 @@ function TabBaiDang({
                 soBinhLuan={b.binhLuan.length}
                 onThich={() => onThich(b.id)}
               />
+              {b.thich === 0 && (
+                <p
+                  className="pb-2 text-[13px]"
+                  style={{ color: "var(--chu-mo)" }}
+                >
+                  Hãy là người thả tim đầu tiên.
+                </p>
+              )}
             </li>
           ))}
         </ul>
@@ -416,31 +541,29 @@ function TabAnh({ anhIds }: { anhIds: string[] }) {
 
   return (
     <>
-      <ul className="grid grid-cols-3 gap-1">
+      {/* Hai cột kiểu masonry: ảnh giữ đúng tỉ lệ gốc thay vì bị ép vuông. */}
+      <div className="columns-2 gap-1.5">
         {anhIds.map((id) => (
-          <li
-            key={id}
-            className="aspect-square"
-            style={{ background: "var(--nen-phu)" }}
-          >
+          <div key={id} className="mb-1.5 break-inside-avoid">
             {url.get(id) && (
               <button
                 type="button"
                 onClick={() => setDangMo(id)}
-                className="block h-full w-full"
+                className="block w-full overflow-hidden rounded-xl"
+                style={{ background: "var(--nen-phu)" }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- ảnh là blob trong IndexedDB */}
                 <img
                   src={url.get(id)}
                   alt=""
-                  className="h-full w-full object-cover"
+                  className="block h-auto w-full"
                   loading="lazy"
                 />
               </button>
             )}
-          </li>
+          </div>
         ))}
-      </ul>
+      </div>
 
       {dangMo && url.get(dangMo) && (
         <div
@@ -506,11 +629,11 @@ function TabChat({
           Chưa ai nói gì.
         </p>
       ) : (
-        <div className="mb-4 flex flex-col gap-4">
+        <div className="mb-4 flex flex-col gap-5">
           {nhom.map((n) => (
             <section key={n.ngay}>
               <p
-                className="mb-3 text-center text-xs"
+                className="mb-3 text-center text-[12px]"
                 style={{ color: "var(--chu-mo)" }}
               >
                 {nhanNgayChat(n.ngay)}
@@ -523,32 +646,43 @@ function TabChat({
                       key={t.id}
                       className={`flex gap-2 ${cuaToi ? "flex-row-reverse" : ""}`}
                     >
-                      {!cuaToi && <Avatar ten={tenCua(t.tacGiaId)} co={32} />}
-                      <div className={`max-w-[78%] ${cuaToi ? "text-right" : ""}`}>
+                      {!cuaToi && <Avatar ten={tenCua(t.tacGiaId)} co={40} />}
+                      <div className="max-w-[78%]">
                         {!cuaToi && (
                           <p
-                            className="mb-1 text-xs"
+                            className="mb-1 text-[12px]"
                             style={{ color: "var(--chu-mo)" }}
                           >
                             {tenCua(t.tacGiaId)}
                           </p>
                         )}
-                        <p
-                          className="inline-block rounded-2xl px-3 py-2 text-left text-sm whitespace-pre-line"
-                          style={
-                            cuaToi
-                              ? { background: "var(--nhan)", color: "#fff" }
-                              : { background: "var(--nen-phu)" }
-                          }
+                        {/* Giờ nằm cạnh bong bóng chứ không xuống dòng, đúng
+                            lối chat: bong bóng của mình thì giờ ở bên trái. */}
+                        <div
+                          className={`flex items-end gap-1.5 ${
+                            cuaToi ? "flex-row-reverse" : ""
+                          }`}
                         >
-                          {t.noiDung}
-                        </p>
-                        <p
-                          className="mt-1 text-xs"
-                          style={{ color: "var(--chu-mo)" }}
-                        >
-                          {moTaThoiGian(t.createdAt)}
-                        </p>
+                          <p
+                            className="rounded-2xl px-3 py-2 text-[15px] whitespace-pre-line"
+                            style={
+                              cuaToi
+                                ? {
+                                    background: "var(--nhan)",
+                                    color: "var(--chu-nhat)",
+                                  }
+                                : { background: "var(--nen-phu)" }
+                            }
+                          >
+                            {t.noiDung}
+                          </p>
+                          <span
+                            className="shrink-0 text-[11px]"
+                            style={{ color: "var(--chu-mo)" }}
+                          >
+                            {moTaThoiGian(t.createdAt)}
+                          </span>
+                        </div>
                       </div>
                     </li>
                   );
@@ -561,7 +695,11 @@ function TabChat({
       )}
 
       {daVao ? (
-        <div className="flex gap-2">
+        // Ô nhắn dính đáy màn hình, nằm ngay trên thanh tab dưới.
+        <div
+          className="sticky bottom-20 z-20 -mx-4 flex gap-2 px-4 py-2 lg:bottom-0"
+          style={{ background: "var(--nen)" }}
+        >
           <input
             value={chu}
             onChange={(e) => setChu(e.target.value)}
@@ -570,18 +708,14 @@ function TabChat({
             }}
             aria-label="Nhắn cho nhóm"
             placeholder="Nhắn vài câu với nhóm…"
-            className="min-h-[44px] flex-1 rounded-lg border px-3 text-sm"
-            style={{
-              borderColor: "var(--vien)",
-              background: "var(--nen-phu)",
-              color: "var(--chu)",
-            }}
+            className="min-h-[48px] flex-1 rounded-full px-4 text-[15px] outline-none"
+            style={{ background: "var(--nen-phu)", color: "var(--chu)" }}
           />
           <button
             type="button"
             onClick={gui}
-            className="min-h-[44px] rounded-lg px-4 text-sm font-medium"
-            style={{ background: "var(--nhan)", color: "#fff" }}
+            className="min-h-[48px] shrink-0 rounded-full px-5 text-sm font-semibold"
+            style={{ background: "var(--nhan)", color: "var(--chu-nhat)" }}
           >
             Gửi
           </button>

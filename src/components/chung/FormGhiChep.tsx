@@ -149,7 +149,7 @@ export function FormGhiChep({
           type="submit"
           disabled={dangLuu}
           className="min-h-[44px] rounded-xl px-4 text-sm font-medium"
-          style={{ background: "var(--nhan)", color: "#fff" }}
+          style={{ background: "var(--nhan)", color: "var(--chu-nhat)" }}
         >
           {dangLuu ? "Đang lưu…" : "Lưu ghi chép"}
         </button>

@@ -164,7 +164,7 @@ function NoiDungViet() {
           form="form-viet"
           disabled={dangGui}
           className="min-h-[44px] rounded-xl px-4 text-sm font-semibold"
-          style={{ background: "var(--nhan)", color: "#fff" }}
+          style={{ background: "var(--nhan)", color: "var(--chu-nhat)" }}
         >
           {dangGui ? "Đang đăng…" : "Đăng"}
         </button>

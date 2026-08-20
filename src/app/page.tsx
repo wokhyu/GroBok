@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { Avatar } from "@/components/chung/Avatar";
 import { BiaSach } from "@/components/chung/BiaSach";
 import { Chip } from "@/components/chung/Chip";
-import { HangNgang } from "@/components/chung/HangNgang";
+import { DaiNgan } from "@/components/chung/DaiNgan";
+import { ThanhTienDo } from "@/components/chung/ThanhTienDo";
 import { TheGhiChep } from "@/components/chung/TheGhiChep";
-import { LUOI_SACH, TheSach } from "@/components/chung/TheSach";
-import { VongMucTieu } from "@/components/stats/VongMucTieu";
+import { TheSach } from "@/components/chung/TheSach";
+import { TieuDeMuc } from "@/components/chung/TieuDeMuc";
+import { KHUNG_TRANG } from "@/components/khung/khungTrang";
 import { THE_LOAI, bieuTuongTamTrang, tenTamTrang } from "@/data/theLoai";
 import { useSettings } from "@/hooks/useSettings";
 import {
@@ -154,7 +157,7 @@ export default function TrangChu() {
   // chủ rồi lát sau nhảy sang màn hình chào thì chớp một nhịp rất khó chịu.
   if (!daNap) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-8">
+      <div className={`${KHUNG_TRANG} py-8`}>
         <p style={{ color: "var(--chu-mo)" }}>Đang mở…</p>
       </div>
     );
@@ -170,23 +173,113 @@ export default function TrangChu() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="mb-1 text-2xl font-bold tracking-tight">
-        {gio === null ? "Chào bạn" : loiChao(gio)}, {tenToi}.
-      </h1>
-      <p className="mb-6" style={{ color: "var(--chu-mo)" }}>
-        {/* Một ngày chỉ được tính vào chuỗi khi đọc đủ một phút, nên vẫn phải
-            nói ra số phút của hôm nay: đọc xong ba mươi giây mà trang chủ im
-            như chưa có gì thì tưởng đồng hồ không ghi. */}
-        {soLieu.streak > 0
-          ? `Bạn đã đọc ${soLieu.streak} ngày liền. Hôm nay được ${dinhDangThoiLuong(soLieu.giayHomNay)}.`
-          : soLieu.giayHomNay > 0
-            ? `Hôm nay bạn đã đọc ${dinhDangThoiLuong(soLieu.giayHomNay)}. Đủ một phút là ngày hôm nay được tính vào chuỗi.`
-            : "Chưa có ngày nào trong chuỗi. Đọc mười phút hôm nay là bắt đầu lại được."}
-      </p>
+    <div className={KHUNG_TRANG}>
+      {/* Header chung đã mang chữ ký ứng dụng; tiêu đề này chỉ dành cho trình
+          đọc màn hình, không vẽ ra để trang chủ giống ảnh mẫu. */}
+      <h1 className="sr-only">Trang chủ</h1>
+
+      <Link href="/toi" className="flex items-center gap-3 py-3">
+        <Avatar ten={tenToi} co={40} />
+        <span className="text-[15px]" style={{ color: "var(--chu-mo)" }}>
+          {toiCoDeDoi
+            ? `${loiChaoNgan(gio)}, hôm nay ${tenToi} đọc gì?`
+            : "Sách để đời của bạn là cuốn nào?"}
+        </span>
+      </Link>
+
+      <DaiNgan />
+
+      <section className="py-4">
+        <TieuDeMuc
+          tieuDe="Sách để đời"
+          moTa="Cuốn mỗi người chọn để nói thay mình."
+        />
+        <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1">
+          {!toiCoDeDoi && (
+            <li className="snap-start">
+              <Link
+                href="/kham-pha"
+                className="flex h-[186px] w-[124px] shrink-0 flex-col items-center justify-center gap-2 rounded-2xl"
+                style={{ background: "var(--nen-phu)" }}
+              >
+                <span
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-2xl leading-none"
+                  style={{
+                    background: "var(--nhan)",
+                    color: "var(--chu-nhat)",
+                  }}
+                >
+                  +
+                </span>
+                <span
+                  className="px-2 text-center text-[12px]"
+                  style={{ color: "var(--chu-mo)" }}
+                >
+                  Chọn cuốn của bạn
+                </span>
+              </Link>
+            </li>
+          )}
+
+          {hangDeDoi.map((o) => (
+            <li key={o.id} className="snap-start">
+              <Link
+                href={o.sach ? duongDanSach(o.sach) : `/nguoi-dung/${o.id}`}
+                className="relative block h-[186px] w-[124px] shrink-0 overflow-hidden rounded-2xl"
+                style={{ background: "var(--nen-phu)" }}
+              >
+                {o.sach && (
+                  <BiaSach
+                    title={o.sach.title}
+                    author={o.sach.author}
+                    cover={o.sach.cover}
+                  />
+                )}
+                {/* Lớp phủ tối dần xuống đáy để tên người đọc được trên mọi bìa. */}
+                <span
+                  className="absolute inset-x-0 bottom-0 block p-2 text-[12px] font-semibold text-white"
+                  style={{
+                    background:
+                      "linear-gradient(to top, rgba(0,0,0,.65), transparent)",
+                  }}
+                >
+                  <span className="line-clamp-1">{o.ten}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <DaiNgan />
+
+      <div className="flex items-center gap-3 py-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-[15px] font-semibold">
+            {soLieu.streak > 0
+              ? `Chuỗi ${soLieu.streak} ngày`
+              : "Chưa có chuỗi ngày nào"}
+          </p>
+          <p className="text-[13px]" style={{ color: "var(--chu-mo)" }}>
+            Hôm nay {dinhDangThoiLuong(soLieu.giayHomNay)} /{" "}
+            {caiDat.dailyGoalMinutes} phút
+            {tiLeMucTieu >= 1 ? " · đã đạt" : ""}
+          </p>
+          <div className="mt-2">
+            <ThanhTienDo tiLe={tiLeMucTieu} day={4} />
+          </div>
+        </div>
+        <Link
+          href="/dong-ho"
+          className="flex min-h-11 shrink-0 items-center rounded-xl px-4 text-sm font-semibold"
+          style={{ background: "var(--nhan)", color: "var(--chu-nhat)" }}
+        >
+          Đồng hồ đọc
+        </Link>
+      </div>
 
       {nhacThachThuc && (
-        <p className="mb-6 text-sm" style={{ color: "var(--chu-mo)" }}>
+        <p className="pb-3 text-[13px]" style={{ color: "var(--chu-mo)" }}>
           Thử thách{" "}
           <Link
             href={`/cong-dong/thach-thuc/${nhacThachThuc.tt.id}`}
@@ -199,104 +292,17 @@ export default function TrangChu() {
         </p>
       )}
 
-      <HangNgang
-        tieuDe="Sách để đời"
-        moTa="Cuốn mỗi người chọn để nói thay mình. Bấm vào để xem."
-      >
-        {!toiCoDeDoi && (
-          <li className="w-24 shrink-0 snap-start">
-            <Link
-              href="/kham-pha"
-              className="flex flex-col items-center gap-2 text-center"
-            >
-              <span
-                className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-dashed text-2xl"
-                style={{ borderColor: "var(--vien)", color: "var(--chu-mo)" }}
-              >
-                +
-              </span>
-              <span className="text-xs" style={{ color: "var(--chu-mo)" }}>
-                Chọn cuốn của bạn
-              </span>
-            </Link>
-          </li>
-        )}
-        {hangDeDoi.map((o) => (
-          <li key={o.id} className="w-24 shrink-0 snap-start">
-            <Link
-              href={o.sach ? duongDanSach(o.sach) : `/nguoi-dung/${o.id}`}
-              className="flex flex-col items-center gap-2 text-center"
-            >
-              <span
-                className="block h-20 w-20 overflow-hidden rounded-full"
-                style={{ background: "var(--nen-phu)" }}
-              >
-                {o.sach && (
-                  <BiaSach
-                    title={o.sach.title}
-                    author={o.sach.author}
-                    cover={o.sach.cover}
-                  />
-                )}
-              </span>
-              <span className="line-clamp-1 text-xs" style={{ color: "var(--chu-mo)" }}>
-                {o.ten}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </HangNgang>
+      <DaiNgan />
 
-      <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <VongMucTieu
-          tiLe={tiLeMucTieu}
-          nhan="Mục tiêu hôm nay"
-          phu={`${dinhDangThoiLuong(soLieu.giayHomNay)} / ${caiDat.dailyGoalMinutes} phút`}
+      <section className="py-4">
+        <TieuDeMuc
+          tieuDe="Đang đọc dở"
+          hrefTatCa="/gia-sach"
+          nhanTatCa="Giá sách"
         />
 
-        <div
-          className="rounded-xl border p-4"
-          style={{ borderColor: "var(--vien)", background: "var(--nen-noi)" }}
-        >
-          <p className="text-sm" style={{ color: "var(--chu-mo)" }}>
-            Chuỗi ngày đọc
-          </p>
-          <p className="text-2xl font-bold">{soLieu.streak} ngày</p>
-          <Link
-            href="/toi/thong-ke"
-            className="text-sm"
-            style={{ color: "var(--nhan)" }}
-          >
-            Xem thống kê
-          </Link>
-        </div>
-
-        <Link
-          href="/dong-ho"
-          className="flex flex-col justify-center rounded-xl border p-4"
-          style={{ borderColor: "var(--nhan)", background: "var(--nhan-mo)" }}
-        >
-          <p className="text-lg font-semibold">Đồng hồ đọc</p>
-          <p className="text-sm" style={{ color: "var(--chu-mo)" }}>
-            Đặt 25 phút rồi đọc liền mạch. Xong là cộng thẳng vào thống kê.
-          </p>
-        </Link>
-      </div>
-
-      <section className="mb-8">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Đang đọc dở</h2>
-          <Link
-            href="/gia-sach"
-            className="text-sm"
-            style={{ color: "var(--nhan)" }}
-          >
-            Giá sách
-          </Link>
-        </div>
-
         {dangDoc.length === 0 ? (
-          <p style={{ color: "var(--chu-mo)" }}>
+          <p className="text-[15px]" style={{ color: "var(--chu-mo)" }}>
             Chưa có cuốn nào đang đọc.{" "}
             <Link href="/kham-pha" style={{ color: "var(--nhan)" }}>
               Tìm một cuốn để bắt đầu
@@ -304,18 +310,18 @@ export default function TrangChu() {
             .
           </p>
         ) : (
-          <ul className={LUOI_SACH}>
+          <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1">
             {dangDoc.map((m) => {
               const s = sach.get(m.id);
               if (!s) return null;
               return (
-                <li key={m.id}>
+                <li key={m.id} className="snap-start">
                   <TheSach
                     href={duongDanSach(s)}
                     title={s.title}
                     author={s.author}
                     cover={s.cover}
-                    huyHieu="Đang đọc"
+                    rong={124}
                   />
                 </li>
               );
@@ -324,11 +330,11 @@ export default function TrangChu() {
         )}
       </section>
 
-      <section className="mb-8">
-        <h2 className="mb-1 text-lg font-semibold">Đọc gì lúc này?</h2>
-        <p className="mb-3 text-sm" style={{ color: "var(--chu-mo)" }}>
-          Gợi ý theo giờ trong ngày. Bấm một tâm trạng để xem danh sách.
-        </p>
+      <section className="pb-4">
+        <TieuDeMuc
+          tieuDe="Đọc gì lúc này?"
+          moTa="Gợi ý theo giờ trong ngày. Bấm một tâm trạng để xem danh sách."
+        />
         <div className="flex flex-wrap gap-2">
           {(gio === null ? [] : tamTrangTheoGio(gio)).map((ma) => (
             <Link key={ma} href={`/kham-pha/tam-trang?m=${ma}`}>
@@ -338,27 +344,22 @@ export default function TrangChu() {
         </div>
       </section>
 
-      <section>
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Mới trên cộng đồng</h2>
-          <Link
-            href="/cong-dong"
-            className="inline-flex min-h-11 items-center text-sm"
-            style={{ color: "var(--nhan)" }}
-          >
-            Xem tất cả
-          </Link>
-        </div>
+      <DaiNgan />
+
+      <section className="pt-4">
+        <TieuDeMuc tieuDe="Mới trên cộng đồng" hrefTatCa="/cong-dong" />
 
         {bangTin.length === 0 ? (
           <p style={{ color: "var(--chu-mo)" }}>Bảng tin chưa có gì.</p>
         ) : (
-          <ul className="flex flex-col gap-3">
-            {bangTin.map((m) => {
+          <ul>
+            {bangTin.map((m, i) => {
               const s = m.sachRef ? sach.get(m.sachRef) : undefined;
               return (
                 <li key={`${m.nguon}-${m.id}`}>
+                  {i > 0 && <DaiNgan day={1} />}
                   <TheGhiChep
+                    kieuThe="bang-tin"
                     tenTacGia={
                       m.tacGiaId
                         ? (nguoi.get(m.tacGiaId)?.ten ?? "Người đọc")
@@ -385,6 +386,11 @@ export default function TrangChu() {
       </section>
     </div>
   );
+}
+
+/** Lời chào ngắn cho dòng nhắc đầu trang; chưa biết giờ thì chào trung tính. */
+function loiChaoNgan(gio: number | null): string {
+  return gio === null ? "Chào bạn" : loiChao(gio);
 }
 
 /**
@@ -434,7 +440,7 @@ function ChonSoThich({
           type="button"
           onClick={() => onXong(chon)}
           className="min-h-[44px] rounded-xl px-5 text-sm font-medium"
-          style={{ background: "var(--nhan)", color: "#fff" }}
+          style={{ background: "var(--nhan)", color: "var(--chu-nhat)" }}
         >
           Bắt đầu đọc
         </button>

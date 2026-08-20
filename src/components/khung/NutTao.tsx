@@ -44,8 +44,12 @@ export function NutTao({ kieu }: { kieu: "tab" | "ben-trai" }) {
         onClick={() => setMo(true)}
         aria-expanded={mo}
         aria-label="Tạo nội dung mới"
-        className="flex h-14 w-14 items-center justify-center rounded-full text-3xl leading-none shadow-lg"
-        style={{ background: "var(--nhan)", color: "#fff" }}
+        className="flex h-14 w-14 items-center justify-center rounded-full text-3xl leading-none"
+        style={{
+          background: "var(--nhan)",
+          color: "var(--chu-nhat)",
+          boxShadow: "0 6px 16px color-mix(in srgb, var(--nhan) 45%, transparent)",
+        }}
       >
         +
       </button>
@@ -56,7 +60,7 @@ export function NutTao({ kieu }: { kieu: "tab" | "ben-trai" }) {
         onClick={() => setMo(true)}
         aria-expanded={mo}
         className="mb-2 flex w-full min-h-[44px] items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold"
-        style={{ background: "var(--nhan)", color: "#fff" }}
+        style={{ background: "var(--nhan)", color: "var(--chu-nhat)" }}
       >
         <span className="text-lg leading-none">+</span> Tạo nội dung
       </button>

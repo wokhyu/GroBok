@@ -126,7 +126,7 @@ export default function TrangNguoiDung({
         style={
           theoDoi
             ? { border: "1px solid var(--vien)", color: "var(--chu)" }
-            : { background: "var(--nhan)", color: "#fff" }
+            : { background: "var(--nhan)", color: "var(--chu-nhat)" }
         }
       >
         {theoDoi ? "Đang theo dõi" : "Theo dõi"}

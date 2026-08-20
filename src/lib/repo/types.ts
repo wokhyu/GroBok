@@ -15,6 +15,7 @@ import type {
   SachRef,
   Settings,
   ThachThuc,
+  ThongBao,
   TinNhanClb,
   TrangThaiDoc,
 } from "@/lib/db";
@@ -126,6 +127,15 @@ export interface KhoDuLieu {
 
   layChatClb(clbId: string): Promise<TinNhanClb[]>;
   guiChatClb(tn: TinNhanClb): Promise<void>;
+
+  // --- Thông báo ---
+
+  /** Mới nhất trước. */
+  layThongBao(): Promise<ThongBao[]>;
+  themThongBao(tb: ThongBao): Promise<void>;
+  /** Bỏ trống `id` để đánh dấu đã đọc toàn bộ. */
+  danhDauDaDoc(id?: string): Promise<void>;
+  demThongBaoChuaDoc(): Promise<number>;
 
   /** Xoá sạch dữ liệu mẫu để nạp lại từ đầu. Không đụng tới sách người dùng tải lên. */
   xoaDuLieuMau(): Promise<void>;

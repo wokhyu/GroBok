@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { TieuDeMuc } from "@/components/chung/TieuDeMuc";
 
 /**
  * Khối cuộn ngang có tiêu đề, dùng chung cho hàng thử thách, câu lạc bộ và
@@ -24,23 +24,12 @@ export function HangNgang({
 }) {
   return (
     <section className="mb-6">
-      <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">{tieuDe}</h2>
-        {hrefTatCa && (
-          <Link
-            href={hrefTatCa}
-            className="inline-flex min-h-11 items-center text-sm"
-            style={{ color: "var(--nhan)" }}
-          >
-            {nhanTatCa}
-          </Link>
-        )}
-      </div>
-      {moTa && (
-        <p className="mb-2 text-sm" style={{ color: "var(--chu-mo)" }}>
-          {moTa}
-        </p>
-      )}
+      <TieuDeMuc
+        tieuDe={tieuDe}
+        moTa={moTa}
+        hrefTatCa={hrefTatCa}
+        nhanTatCa={nhanTatCa}
+      />
       <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2">
         {children}
       </ul>

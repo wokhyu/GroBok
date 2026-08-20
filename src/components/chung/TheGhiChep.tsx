@@ -38,6 +38,7 @@ export function TheGhiChep({
   hanhDong,
   gocPhai,
   duoi,
+  kieuThe = "the",
 }: {
   tenTacGia: string;
   /** Bỏ trống khi là ghi chép của chính người dùng, khi đó tên không thành liên kết. */
@@ -68,9 +69,16 @@ export function TheGhiChep({
   gocPhai?: React.ReactNode;
   /** Khối gắn thêm dưới chân thẻ, ví dụ luồng bình luận đang mở. */
   duoi?: React.ReactNode;
+  /**
+   * "the" là thẻ có nền và bo góc, dùng trong danh sách ghi chép và trang cá
+   * nhân. "bang-tin" tràn hết bề ngang, không viền — các bài ngăn nhau bằng dải
+   * xám, đúng lối bảng tin trên điện thoại.
+   */
+  kieuThe?: "the" | "bang-tin";
 }) {
   const [moRong, setMoRong] = useState(false);
   const laTrichDoan = kieu === "trich-doan";
+  const bangTin = kieuThe === "bang-tin";
 
   // Trích đoạn thường ngắn và là chữ đáng đọc trọn vẹn, nên không cắt.
   const cat = laTrichDoan || moRong ? null : catNoiDung(noiDung);
@@ -78,8 +86,8 @@ export function TheGhiChep({
 
   return (
     <article
-      className="rounded-xl border p-4"
-      style={{ borderColor: "var(--vien)", background: "var(--nen-noi)" }}
+      className={bangTin ? "py-4" : "rounded-2xl p-4"}
+      style={bangTin ? undefined : { background: "var(--nen-phu)" }}
     >
       <header className="mb-3 flex items-start gap-3">
         {tacGiaId ? (
@@ -149,12 +157,14 @@ export function TheGhiChep({
         </p>
       )}
 
-      {anhIds && anhIds.length > 0 && <LuoiAnh anhIds={anhIds} />}
+      {anhIds && anhIds.length > 0 && (
+        <LuoiAnh anhIds={anhIds} tranVien={bangTin} />
+      )}
 
       {sachNhung && <TheSachNhung sach={sachNhung} diem={diem} />}
 
       <footer
-        className="mt-3 flex items-center gap-4 text-sm"
+        className="mt-2 flex items-center gap-4 text-[13px]"
         style={{ color: "var(--chu-mo)" }}
       >
         <button

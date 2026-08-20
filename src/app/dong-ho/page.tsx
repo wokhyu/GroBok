@@ -194,7 +194,7 @@ export default function TrangDongHo() {
               type="button"
               onClick={batDau}
               className="min-h-[44px] rounded-xl px-5 text-sm font-medium"
-              style={{ background: "var(--nhan)", color: "#fff" }}
+              style={{ background: "var(--nhan)", color: "var(--chu-nhat)" }}
             >
               Bắt đầu {phut} phút
             </button>
@@ -216,7 +216,7 @@ export default function TrangDongHo() {
               type="button"
               onClick={chayTiep}
               className="min-h-[44px] rounded-xl px-5 text-sm font-medium"
-              style={{ background: "var(--nhan)", color: "#fff" }}
+              style={{ background: "var(--nhan)", color: "var(--chu-nhat)" }}
             >
               Chạy tiếp
             </button>

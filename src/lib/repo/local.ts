@@ -315,6 +315,29 @@ export const khoLocal: KhoDuLieu = {
     await db.chatClb.put(tn);
   },
 
+  async layThongBao() {
+    return db.thongBao.orderBy("createdAt").reverse().toArray();
+  },
+
+  async themThongBao(tb) {
+    await db.thongBao.put(tb);
+  },
+
+  async danhDauDaDoc(id) {
+    if (id) {
+      await db.thongBao.update(id, { daDoc: true });
+      return;
+    }
+    const chuaDoc = await db.thongBao.filter((t) => !t.daDoc).toArray();
+    await db.thongBao.bulkPut(chuaDoc.map((t) => ({ ...t, daDoc: true })));
+  },
+
+  async demThongBaoChuaDoc() {
+    // Không dùng index `daDoc`: Dexie không index được boolean, `false` bị bỏ
+    // ra ngoài index nên `where("daDoc").equals(false)` luôn trả về rỗng.
+    return db.thongBao.filter((t) => !t.daDoc).count();
+  },
+
   async xoaDuLieuMau() {
     await db.transaction(
       "rw",
@@ -327,6 +350,7 @@ export const khoLocal: KhoDuLieu = {
         db.thachThuc,
         db.chatClb,
         db.anh,
+        db.thongBao,
       ],
       async () => {
         await Promise.all([
@@ -338,6 +362,7 @@ export const khoLocal: KhoDuLieu = {
           db.thachThuc.clear(),
           db.chatClb.clear(),
           db.anh.clear(),
+          db.thongBao.clear(),
         ]);
       },
     );

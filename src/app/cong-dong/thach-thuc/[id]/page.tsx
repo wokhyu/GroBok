@@ -140,7 +140,7 @@ export default function TrangMotThachThuc({
           style={
             daVao
               ? { border: "1px solid var(--vien)", color: "var(--chu)" }
-              : { background: "var(--nhan)", color: "#fff" }
+              : { background: "var(--nhan)", color: "var(--chu-nhat)" }
           }
         >
           {daVao ? "Rời thử thách" : "Tham gia"}

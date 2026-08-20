@@ -55,8 +55,8 @@ export function ThanhTts({
           <button
             type="button"
             onClick={onPhat}
-            className="rounded-lg px-4 py-2 text-sm font-medium"
-            style={{ background: "var(--nhan)", color: "#fff" }}
+            className="min-h-[44px] rounded-lg px-4 text-sm font-medium"
+            style={{ background: "var(--nhan)", color: "var(--chu-nhat)" }}
           >
             Nghe trang này
           </button>
@@ -65,15 +65,15 @@ export function ThanhTts({
             <button
               type="button"
               onClick={dangDoc ? onTamDung : onTiepTuc}
-              className="rounded-lg px-4 py-2 text-sm font-medium"
-              style={{ background: "var(--nhan)", color: "#fff" }}
+              className="min-h-[44px] rounded-lg px-4 text-sm font-medium"
+              style={{ background: "var(--nhan)", color: "var(--chu-nhat)" }}
             >
               {dangDoc ? "Tạm dừng" : "Tiếp tục"}
             </button>
             <button
               type="button"
               onClick={onDung}
-              className="rounded-lg px-3 py-2 text-sm"
+              className="min-h-[44px] rounded-lg px-3 text-sm"
               style={{ background: "var(--nen)", color: "var(--chu)" }}
             >
               Dừng
@@ -86,7 +86,7 @@ export function ThanhTts({
           <select
             value={toc_do}
             onChange={(e) => onDoiTocDo(Number(e.target.value))}
-            className="rounded-lg border px-2 py-1 text-sm"
+            className="min-h-[44px] rounded-lg border px-2 text-sm"
             style={{
               borderColor: "var(--vien)",
               background: "var(--nen)",
@@ -107,7 +107,7 @@ export function ThanhTts({
             <select
               value={giongDangChon ?? ""}
               onChange={(e) => onDoiGiong(e.target.value)}
-              className="min-w-0 flex-1 rounded-lg border px-2 py-1 text-sm"
+              className="min-h-[44px] min-w-0 flex-1 rounded-lg border px-2 text-sm"
               style={{
                 borderColor: "var(--vien)",
                 background: "var(--nen)",

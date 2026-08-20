@@ -5,27 +5,33 @@ export function ThanhTienDo({
   tiLe,
   nhan,
   xong = false,
+  day = 8,
 }: {
   /** 0..1; bên gọi đã chặn trên nên ở đây không cần kẹp lại. */
   tiLe: number;
-  nhan: string;
+  /** Bỏ trống thì chỉ vẽ thanh, không có dòng chú thích. */
+  nhan?: string;
   xong?: boolean;
+  /** Độ dày thanh, tính bằng pixel. */
+  day?: number;
 }) {
   return (
     <div>
       <div
-        className="h-2 overflow-hidden rounded-full"
-        style={{ background: "var(--nen-phu)" }}
+        className="overflow-hidden rounded-full"
+        style={{ height: day, background: "var(--nen-phu)" }}
       >
         <div
           className="h-full rounded-full"
           style={{ width: `${tiLe * 100}%`, background: "var(--nhan)" }}
         />
       </div>
-      <p className="mt-1 text-xs" style={{ color: "var(--chu-mo)" }}>
-        {nhan}
-        {xong ? " · đã đạt mục tiêu" : ""}
-      </p>
+      {nhan && (
+        <p className="mt-1 text-xs" style={{ color: "var(--chu-mo)" }}>
+          {nhan}
+          {xong ? " · đã đạt mục tiêu" : ""}
+        </p>
+      )}
     </div>
   );
 }

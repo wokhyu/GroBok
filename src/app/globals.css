@@ -10,13 +10,17 @@
    lấy màu từ hằng số TypeScript. Sửa màu thì sửa cả hai chỗ. */
 :root {
   --nen: #ffffff;
-  --nen-phu: #f6f6f4;
+  --nen-phu: #f4f6f9;
   --nen-noi: #ffffff;
-  --chu: #1a1a1a;
-  --chu-mo: #6b6b66;
-  --vien: #e4e4e0;
-  --nhan: #b45309;
-  --nhan-mo: #f5ead9;
+  --chu: #17181c;
+  --chu-mo: #676c78;
+  --vien: #eceff3;
+  --nhan: #1b64f2;
+  --nhan-mo: #eef3ff;
+  /* Dải xám dày ngăn giữa hai khối nội dung, dùng thay cho viền thẻ. */
+  --dai: #f2f4f7;
+  /* Chữ đặt trên nền `--nhan`. */
+  --chu-nhat: #ffffff;
 }
 
 /* Giao diện tối: nền không đen tuyệt đối và chữ không trắng tinh — tương phản
@@ -26,10 +30,12 @@
   --nen-phu: #1e2126;
   --nen-noi: #22262c;
   --chu: #d6d3cd;
-  --chu-mo: #8b8f96;
+  --chu-mo: #9498a0;
   --vien: #2c3037;
-  --nhan: #e0a35c;
-  --nhan-mo: #3a2f22;
+  --nhan: #5b8cff;
+  --nhan-mo: #1e2a44;
+  --dai: #1b1e23;
+  --chu-nhat: #10131a;
 }
 
 /* Giao diện giấy cũ, dịu mắt dưới ánh sáng vàng. */
@@ -38,10 +44,12 @@
   --nen-phu: #ebe1c9;
   --nen-noi: #faf4e4;
   --chu: #3b3222;
-  --chu-mo: #7a6c52;
+  --chu-mo: #635742;
   --vien: #ddd0b2;
-  --nhan: #8a5a1e;
+  --nhan: #7a4f19;
   --nhan-mo: #e5d5ae;
+  --dai: #e6dabb;
+  --chu-nhat: #faf4e4;
 }
 
 body {

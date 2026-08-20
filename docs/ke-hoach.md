@@ -158,6 +158,47 @@ Kiểm chứng: 74/74 test logic, `tsc --noEmit` sạch, lint sạch, build sạ
 
 Viết `src/lib/repo/supabase.ts` cài cùng interface `KhoDuLieu`, đổi một dòng export trong `src/lib/repo/index.ts`. Auth magic link, ảnh vào Storage (bảng `anh` local thành bộ đệm ngoại tuyến), chat câu lạc bộ chuyển sang Realtime.
 
+## Đợt D — dựng lại giao diện theo bố cục Flybook (xong)
+
+Mục tiêu đợt này là phần nhìn, không đổi mô hình dữ liệu (trừ bảng thông báo mới ở D8). Chép bố cục, khoảng cách và hình dạng thành phần từ ảnh chụp trong `Flybook/`; không chép tên, logo, biểu tượng riêng, ảnh minh hoạ hay chuỗi chữ Hàn của họ. Mọi ảnh trang trí (thẻ câu lạc bộ, thử thách, thẻ curation) dùng nền chuyển sắc tự sinh từ `src/lib/mauNen.ts`.
+
+### Bảng màu
+
+Ba bảng màu trong `src/app/globals.css` và `BANG_MAU` của `src/lib/theme.ts` phải giống nhau từng giá trị. Giao diện sáng đổi sang nền trắng, nhấn xanh `#1b64f2`, viền gần như vô hình; thêm hai biến dùng chung: `--dai` (dải xám dày ngăn khối, thay cho viền thẻ) và `--chu-nhat` (chữ đặt trên nền nhấn).
+
+Các giá trị chữ mờ và màu nhấn đã được chỉnh lại sau khi đo tương phản WCAG (xem phần kiểm chứng bên dưới): sáng `--chu-mo: #676c78`, tối `--chu-mo: #9498a0`, giấy `--chu-mo: #635742` và `--nhan: #7a4f19`. Chữ trên nền nhấn phải dùng `var(--chu-nhat)` chứ không được viết cứng `#fff` — nền nhấn của giao diện tối là màu sáng, chữ trắng đặt lên chỉ đạt 3.16.
+
+### Chuẩn trình bày
+
+- Khung trang: hằng `KHUNG_TRANG` trong `src/components/khung/khungTrang.ts`, dùng cho cả header lẫn thân trang.
+- Ngăn khối bằng `DaiNgan` thay cho viền thẻ; thẻ dùng nền `--nen-phu` với `rounded-2xl`.
+- Tiêu đề mục dùng `TieuDeMuc` (có chỗ cho liên kết phụ bên phải).
+- Hàng ngang cuộn: `-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1`.
+- Vùng chạm của nút và ô nhập tối thiểu 44px.
+
+### Các giai đoạn
+
+- **D1** — nền thiết kế: bảng màu mới, `HeaderApp`, `khungTrang.ts`, `DaiNgan`, `TieuDeMuc`, `OTimKiem`, `NutTheoDoi`, `ThanhTabNgang`, thêm prop cỡ cho `TheSach` / `Chip` / `ThanhTienDo`.
+- **D2** — khung ứng dụng: header dính trên, thanh tab dưới cao hơn với nút `+` nhô lên, bộ icon đường nét, thanh bên trái và bảng "tạo nội dung" theo màu mới.
+- **D3** — trang chủ: hàng "Sách để đời" kiểu thẻ chữ nhật thay cho vòng tròn, dải số liệu mảnh, bảng tin tràn viền (`TheGhiChep` có thêm kiểu `bang-tin`).
+- **D4** — cộng đồng: hàng câu lạc bộ của tôi, hàng "Xin gợi ý sách", danh sách thử thách dọc, hàng "Có thể bạn hợp gu", bảng tin.
+- **D5** — khám phá: ô tìm kiếm trên cùng, lưới "Lúc này đọc gì?", hàng sách đang đọc nhiều, sách mượn được trong nhóm, giá sách nổi bật, chip tác giả.
+- **D6** — cá nhân: dải phân tích sở thích, hồ sơ ba cột số, sách để đời ba ô, mục tiêu năm dạng thanh ngang, bốn con số cuối trang.
+- **D7** — câu lạc bộ: header riêng có tên nhóm căn giữa và nút chia sẻ, bốn tab gạch chân, trang chủ có ảnh bìa tràn viền và avatar nhóm 64 kèm vương miện, tab ảnh chuyển sang hai cột giữ tỉ lệ gốc, chat có mốc ngày căn giữa và ô nhập dính đáy, nút `+` nổi dẫn thẳng `/viet?clb=<id>`.
+- **D8** — thông báo và tìm kiếm từ header: bảng `thongBao` (`db` lên `version(4)`), `src/lib/thongBao.ts` kèm test, trang `/thong-bao`, chấm đỏ trên chuông, kính lúp dẫn `/kham-pha?tim=1`.
+- **D9** — rà soát: xem phần kiểm chứng bên dưới.
+
+### Kiểm chứng đợt D (ghi lại ngày 20/08/2026)
+
+- `npm test` 158/158, `npx tsc --noEmit`, `npm run lint`, `npm run build` đều sạch.
+- Rà bề ngang 375px qua CDP trên 24 tuyến (kể cả bốn tab câu lạc bộ, trang thử thách và trang người dùng): không tuyến nào có thanh cuộn ngang, không phần tử nào tràn khỏi khung ngoài các hàng cuộn ngang cố ý. Các vùng chạm dưới 44px còn lại đều là liên kết chữ nằm giữa câu hoặc tên người trong thẻ; mỗi thẻ vẫn có một nút đủ 44px bên cạnh.
+- Rà tương phản chữ/nền theo WCAG trên cả ba giao diện (sáng, tối, giấy) và bảy tuyến chính, tính cả nền trong suốt của header và thanh tab: không còn chỗ nào dưới ngưỡng. Ba chỗ hỏng tìm được đã sửa: chữ mờ quá nhạt ở cả ba bảng màu, chữ trắng viết cứng trên nền nhấn, và màu nhấn của giao diện giấy đặt trên chip `--nhan-mo`.
+- Chạy lại luồng câu lạc bộ trong Chrome: vào nhóm, gửi tin nhắn, tải lại trang thì tin vẫn còn; tham gia thử thách thì nút đổi thành "Rời thử thách"; console sạch.
+- Nâng vùng chạm trong `src/components/reader/ThanhTts.tsx` lên 44px — việc còn nợ từ đợt trước, nay đã xong.
+- Còn nợ: kiểm chứng trình đọc với sách nhiều trang (`sach-dai.epub`) và nhánh PDF (`tai-lieu-thu.pdf`); G13 Supabase.
+
+Lưu ý khi chạy lại các kịch bản kiểm chứng: `npm run build` xoá chunk của `npm run dev`, nên máy chủ dev đang chạy sẽ trả 404 cho `_next/static/chunks/main-app.js` và mọi trang chỉ hiện phần dựng sẵn (chữ "Đang mở…"). Khởi động lại dev trước khi rà bằng trình duyệt.
+
 ## Phần logic thuần cần viết và kiểm thử
 
 Đặt trong `src/lib/`, không chạm React, kiểm thử bằng `node --test` như các file đã có trong `tests/`. Đây là phần dễ sai nhất và kiểm thử được mà không cần trình duyệt.

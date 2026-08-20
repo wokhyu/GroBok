@@ -6,7 +6,7 @@ import { nhanTrangThai, type TrangThaiThachThuc } from "@/lib/thachThuc";
 export function NhanTrangThai({ trangThai }: { trangThai: TrangThaiThachThuc }) {
   const mau =
     trangThai === "dang-chay"
-      ? { background: "var(--nhan)", color: "#fff" }
+      ? { background: "var(--nhan)", color: "var(--chu-nhat)" }
       : trangThai === "sap-mo"
         ? { background: "var(--nhan-mo)", color: "var(--nhan)" }
         : { background: "var(--nen-phu)", color: "var(--chu-mo)" };

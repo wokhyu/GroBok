@@ -21,19 +21,22 @@ export function ThanhTabDuoi({ duongDan }: { duongDan: string }) {
   return (
     <nav
       aria-label="Điều hướng chính"
-      className="fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
       style={{
-        borderColor: "var(--vien)",
+        boxShadow: "inset 0 1px 0 var(--vien)",
         background: "color-mix(in srgb, var(--nen) 92%, transparent)",
       }}
     >
-      <ul className="mx-auto flex max-w-lg items-center">
+      <ul className="mx-auto flex max-w-lg items-stretch">
         {trai.map((m) => (
           <MucTab key={m.href} muc={m} chon={dangMo?.href === m.href} />
         ))}
 
+        {/* Nút tạo nhô hẳn lên trên thanh, đúng chỗ ngón cái với tới dễ nhất. */}
         <li className="flex flex-1 justify-center">
-          <NutTao kieu="tab" />
+          <span className="-mt-5">
+            <NutTao kieu="tab" />
+          </span>
         </li>
 
         {phai.map((m) => (
@@ -56,9 +59,12 @@ function MucTab({
       <Link
         href={muc.href}
         aria-current={chon ? "page" : undefined}
-        // min-h 56px: vùng chạm tối thiểu 44px cộng phần đệm cho nhãn.
-        className="flex min-h-[56px] flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-medium"
-        style={{ color: chon ? "var(--nhan)" : "var(--chu-mo)" }}
+        // min-h 58px: vùng chạm tối thiểu 44px cộng phần đệm cho nhãn.
+        className="flex min-h-[58px] flex-col items-center justify-center gap-1 py-1.5 text-[11px]"
+        style={{
+          color: chon ? "var(--chu)" : "var(--chu-mo)",
+          fontWeight: chon ? 700 : 500,
+        }}
       >
         {muc.icon}
         <span>{muc.nhan}</span>

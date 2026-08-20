@@ -15,10 +15,13 @@ import { kho } from "@/lib/repo";
 export function LuoiAnh({
   anhIds,
   onMoAnh,
+  tranVien = false,
 }: {
   anhIds: string[];
   /** Có thì mỗi ô thành nút mở ảnh lớn. */
   onMoAnh?: (id: string) => void;
+  /** Trên bảng tin ảnh chạy sát hai mép màn hình, không bo góc. */
+  tranVien?: boolean;
 }) {
   const anh = useNhieuAnh(anhIds);
 
@@ -29,7 +32,9 @@ export function LuoiAnh({
 
   return (
     <ul
-      className="mt-3 grid gap-1 overflow-hidden rounded-xl"
+      className={`mt-3 grid gap-1 overflow-hidden ${
+        tranVien ? "-mx-4" : "rounded-xl"
+      }`}
       style={{ gridTemplateColumns: `repeat(${cot}, minmax(0, 1fr))` }}
     >
       {anhIds.map((id) => {

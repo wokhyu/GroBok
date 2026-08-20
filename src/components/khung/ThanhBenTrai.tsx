@@ -41,7 +41,7 @@ export function ThanhBenTrai({ duongDan }: { duongDan: string }) {
                   aria-current={chon ? "page" : undefined}
                   className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors"
                   style={{
-                    background: chon ? "var(--nen-phu)" : "transparent",
+                    background: chon ? "var(--nhan-mo)" : "transparent",
                     color: chon ? "var(--nhan)" : "var(--chu-mo)",
                   }}
                 >

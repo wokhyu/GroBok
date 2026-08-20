@@ -226,6 +226,31 @@ export interface TinNhanClb {
   createdAt: number;
 }
 
+export type KieuThongBao =
+  | "thich"
+  | "binh-luan"
+  | "theo-doi"
+  | "chat-clb"
+  | "thach-thuc";
+
+/**
+ * Một dòng trong màn hình thông báo.
+ *
+ * `href` lưu sẵn nơi cần mở khi bấm vào, thay vì dựng lại đường dẫn từ `kieu` —
+ * mỗi loại trỏ tới một trang khác nhau và danh sách loại sẽ còn dài thêm.
+ */
+export interface ThongBao {
+  id: string;
+  kieu: KieuThongBao;
+  /** Người gây ra thông báo; bỏ trống khi là thông báo của hệ thống. */
+  tuNguoiId?: string;
+  href: string;
+  /** Một dòng mô tả, ví dụ tên bài đăng hoặc câu nhắn. */
+  noiDung?: string;
+  daDoc: boolean;
+  createdAt: number;
+}
+
 export interface Settings {
   id: "singleton";
   fontFamily: KieuChu;
@@ -277,6 +302,7 @@ const db = new Dexie("grobok") as Dexie & {
   anh: EntityTable<Anh, "id">;
   thachThuc: EntityTable<ThachThuc, "id">;
   chatClb: EntityTable<TinNhanClb, "id">;
+  thongBao: EntityTable<ThongBao, "id">;
 };
 
 db.version(1).stores({
@@ -306,6 +332,11 @@ db.version(3).stores({
   anh: "id, taoLuc",
   thachThuc: "id, batDau, ketThuc, createdAt",
   chatClb: "id, clbId, createdAt",
+});
+
+// Bảng thông báo thêm ở version 4; các bảng cũ giữ nguyên nên không cần upgrade.
+db.version(4).stores({
+  thongBao: "id, createdAt, daDoc",
 });
 
 export { db };

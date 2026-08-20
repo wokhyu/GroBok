@@ -19,6 +19,7 @@ export function TheSach({
   phu,
   huyHieu,
   tienDo,
+  rong,
 }: {
   href: string;
   title: string;
@@ -30,12 +31,18 @@ export function TheSach({
   huyHieu?: string;
   /** 0..1, vẽ thành vạch tiến độ dưới đáy bìa. */
   tienDo?: number;
+  /** Bề ngang cố định, tính bằng pixel — dùng khi thẻ nằm trong hàng cuộn ngang. */
+  rong?: number;
 }) {
   return (
-    <Link href={href} className="block">
+    <Link
+      href={href}
+      className="block shrink-0"
+      style={rong ? { width: rong } : undefined}
+    >
       <div
-        className="relative aspect-[2/3] overflow-hidden rounded-lg shadow-sm ring-1"
-        style={{ ["--tw-ring-color" as string]: "var(--vien)" }}
+        className="relative aspect-[2/3] overflow-hidden rounded-xl"
+        style={{ boxShadow: "0 2px 8px rgba(15,23,42,.12)" }}
       >
         <BiaSach title={title} author={author} cover={cover} />
 
@@ -64,8 +71,8 @@ export function TheSach({
         )}
       </div>
 
-      <p className="mt-2 line-clamp-2 text-sm font-medium">{title}</p>
-      <p className="line-clamp-1 text-xs" style={{ color: "var(--chu-mo)" }}>
+      <p className="mt-2 line-clamp-2 text-sm font-semibold">{title}</p>
+      <p className="line-clamp-1 text-[13px]" style={{ color: "var(--chu-mo)" }}>
         {phu ?? author}
       </p>
     </Link>

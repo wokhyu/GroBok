@@ -3,10 +3,14 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Avatar } from "@/components/chung/Avatar";
+import { BiaSach } from "@/components/chung/BiaSach";
 import { Chip } from "@/components/chung/Chip";
+import { DaiNgan } from "@/components/chung/DaiNgan";
+import { ThanhTienDo } from "@/components/chung/ThanhTienDo";
 import { TheGhiChep } from "@/components/chung/TheGhiChep";
-import { LUOI_SACH, TheSach } from "@/components/chung/TheSach";
-import { VongMucTieu } from "@/components/stats/VongMucTieu";
+import { TieuDeMuc } from "@/components/chung/TieuDeMuc";
+import { HeaderApp } from "@/components/khung/HeaderApp";
+import { KHUNG_TRANG } from "@/components/khung/khungTrang";
 import { THE_LOAI } from "@/data/theLoai";
 import { useSettings } from "@/hooks/useSettings";
 import {
@@ -121,6 +125,15 @@ export default function TrangCaNhan() {
     [caiDat.interests],
   );
 
+  const tiLeNam =
+    caiDat.mucTieuNam > 0 ? Math.min(1, soCuonNam / caiDat.mucTieuNam) : 0;
+
+  // Ba ô "sách để đời": ô nào chưa có sách thì là chỗ trống bấm vào để thêm.
+  const oDeDoi = useMemo(() => {
+    const refs = toi?.sachDeDoi ?? [];
+    return [0, 1, 2].map((i) => refs[i]);
+  }, [toi]);
+
   async function luuHoSo(e: React.FormEvent) {
     e.preventDefault();
     if (!toi) return;
@@ -145,351 +158,408 @@ export default function TrangCaNhan() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
-      {dangSua ? (
-        <form
-          onSubmit={luuHoSo}
-          className="mb-6 rounded-xl border p-4"
-          style={{ borderColor: "var(--vien)", background: "var(--nen-noi)" }}
+    <>
+      <HeaderApp
+        tieuDe="Cá nhân"
+        hanhDong={
+          <Link
+            href="/cai-dat"
+            aria-label="Cài đặt"
+            className="flex h-11 w-11 items-center justify-center"
+          >
+            <IconCaiDat />
+          </Link>
+        }
+      />
+
+      <div className={KHUNG_TRANG}>
+        <Link
+          href="/toi/so-thich"
+          className="mt-3 flex min-h-[60px] items-center gap-3 rounded-2xl px-4 py-3"
+          style={{ background: "var(--nhan-mo)" }}
         >
-          <input
-            value={ten}
-            onChange={(e) => setTen(e.target.value)}
-            aria-label="Tên hiển thị"
-            placeholder="Tên hiển thị"
-            className="mb-2 w-full rounded-lg border px-3 py-2 text-sm outline-none"
-            style={{
-              borderColor: "var(--vien)",
-              background: "var(--nen-phu)",
-              color: "var(--chu)",
-            }}
-          />
-          <textarea
-            value={gioiThieu}
-            onChange={(e) => setGioiThieu(e.target.value)}
-            rows={3}
-            aria-label="Giới thiệu"
-            placeholder="Một dòng giới thiệu về bạn và sách bạn hay đọc"
-            className="w-full resize-y rounded-lg border px-3 py-2 text-sm outline-none"
-            style={{
-              borderColor: "var(--vien)",
-              background: "var(--nen-phu)",
-              color: "var(--chu)",
-            }}
-          />
-          <div className="mt-3 flex gap-2">
-            <button
-              type="submit"
-              className="min-h-[44px] rounded-xl px-4 text-sm font-medium"
-              style={{ background: "var(--nhan)", color: "#fff" }}
-            >
-              Lưu
-            </button>
+          <span
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg"
+            style={{ background: "var(--nhan)", color: "var(--chu-nhat)" }}
+            aria-hidden
+          >
+            📊
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-semibold">
+              Xem phân tích thống kê sở thích
+            </span>
+            <span className="block text-[13px]" style={{ color: "var(--chu-mo)" }}>
+              Thể loại, tác giả và độ dài sách bạn hay chọn
+            </span>
+          </span>
+          <span aria-hidden style={{ color: "var(--nhan)" }}>
+            ›
+          </span>
+        </Link>
+
+        {dangSua ? (
+          <form
+            onSubmit={luuHoSo}
+            className="mt-4 rounded-2xl p-4"
+            style={{ background: "var(--nen-phu)" }}
+          >
+            <input
+              value={ten}
+              onChange={(e) => setTen(e.target.value)}
+              aria-label="Tên hiển thị"
+              placeholder="Tên hiển thị"
+              className="mb-2 min-h-11 w-full rounded-xl px-3 text-sm outline-none"
+              style={{ background: "var(--nen)", color: "var(--chu)" }}
+            />
+            <textarea
+              value={gioiThieu}
+              onChange={(e) => setGioiThieu(e.target.value)}
+              rows={3}
+              aria-label="Giới thiệu"
+              placeholder="Một dòng giới thiệu về bạn và sách bạn hay đọc"
+              className="w-full resize-y rounded-xl px-3 py-2 text-sm outline-none"
+              style={{ background: "var(--nen)", color: "var(--chu)" }}
+            />
+            <div className="mt-3 flex gap-2">
+              <button
+                type="submit"
+                className="min-h-[44px] rounded-xl px-4 text-sm font-semibold"
+                style={{ background: "var(--nhan)", color: "var(--chu-nhat)" }}
+              >
+                Lưu
+              </button>
+              <button
+                type="button"
+                onClick={() => setDangSua(false)}
+                className="min-h-[44px] rounded-xl px-4 text-sm font-semibold"
+                style={{ background: "var(--nen)", color: "var(--chu)" }}
+              >
+                Thôi
+              </button>
+            </div>
+          </form>
+        ) : (
+          <header className="pt-5">
+            <div className="flex items-center gap-4">
+              <Avatar ten={toi?.ten ?? "Bạn"} co={88} />
+              <dl className="grid flex-1 grid-cols-3 text-center">
+                {[
+                  ["Đã đọc", dem["da-doc"]],
+                  ["Người theo dõi", soNguoiTheoDoi],
+                  ["Đang theo dõi", soDangTheoDoi],
+                ].map(([nhan, so]) => (
+                  <div key={nhan}>
+                    <dd className="text-[19px] font-bold tabular-nums">{so}</dd>
+                    <dt className="text-[12px]" style={{ color: "var(--chu-mo)" }}>
+                      {nhan}
+                    </dt>
+                  </div>
+                ))}
+              </dl>
+            </div>
+
+            <h1 className="mt-3 text-[22px] font-bold tracking-tight">
+              {toi?.ten ?? "Bạn"}
+            </h1>
+            <p className="text-[13px]" style={{ color: "var(--chu-mo)" }}>
+              @{TOI}
+            </p>
+            <p className="mt-2 text-[15px]">
+              {toi?.gioiThieu || "Chưa có dòng giới thiệu nào."}
+            </p>
+
             <button
               type="button"
-              onClick={() => setDangSua(false)}
-              className="min-h-[44px] rounded-xl border px-4 text-sm"
-              style={{ borderColor: "var(--vien)" }}
+              onClick={() => setDangSua(true)}
+              className="mt-3 min-h-[44px] w-full rounded-xl text-sm font-semibold"
+              style={{ background: "var(--nen-phu)", color: "var(--chu)" }}
             >
-              Thôi
+              Sửa hồ sơ
             </button>
-          </div>
-        </form>
-      ) : (
-        <header className="mb-6">
-          <div className="flex items-center gap-4">
-            <Avatar ten={toi?.ten ?? "Bạn"} co={64} />
-            <div className="min-w-0">
-              <h1 className="text-2xl font-bold tracking-tight">
-                {toi?.ten ?? "Bạn"}
-              </h1>
-              <p className="mt-1 text-sm" style={{ color: "var(--chu-mo)" }}>
-                {soNguoiTheoDoi} người theo dõi · đang theo dõi{" "}
-                {soDangTheoDoi} người
-              </p>
-            </div>
-          </div>
-          <p className="mt-3" style={{ color: "var(--chu-mo)" }}>
-            {toi?.gioiThieu || "Chưa có dòng giới thiệu nào."}
-          </p>
-          <button
-            type="button"
-            onClick={() => setDangSua(true)}
-            className="mt-3 min-h-[44px] rounded-xl border px-4 text-sm"
-            style={{ borderColor: "var(--vien)", background: "var(--nen-noi)" }}
-          >
-            Sửa hồ sơ
-          </button>
-        </header>
-      )}
-
-      <Link
-        href="/toi/so-thich"
-        className="mb-6 flex min-h-[44px] items-center justify-between rounded-xl border px-4 py-3"
-        style={{ borderColor: "var(--vien)", background: "var(--nen-noi)" }}
-      >
-        <span>
-          <span className="font-medium">Phân tích thống kê sở thích</span>
-          <span className="block text-sm" style={{ color: "var(--chu-mo)" }}>
-            Thể loại, tác giả và độ dài sách bạn hay chọn
-          </span>
-        </span>
-        <span aria-hidden style={{ color: "var(--nhan)" }}>
-          ›
-        </span>
-      </Link>
-
-      <dl className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[
-          ["Đang đọc", dem["dang-doc"]],
-          ["Đã đọc", dem["da-doc"]],
-          ["Muốn đọc", dem["muon-doc"]],
-          ["Ghi chép", ghiChep.length],
-        ].map(([nhan, so]) => (
-          <div
-            key={nhan}
-            className="rounded-xl border px-4 py-3"
-            style={{ borderColor: "var(--vien)", background: "var(--nen-noi)" }}
-          >
-            <dt className="text-sm" style={{ color: "var(--chu-mo)" }}>
-              {nhan}
-            </dt>
-            <dd className="text-xl font-semibold tabular-nums">{so}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <section className="mb-8">
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-semibold">Thể loại quan tâm</h2>
-          <Link
-            href="/cai-dat"
-            className="inline-flex min-h-11 items-center text-sm"
-            style={{ color: "var(--nhan)" }}
-          >
-            {soThich.length ? "Đổi" : "Chọn thể loại"}
-          </Link>
-        </div>
-        {soThich.length === 0 ? (
-          <p style={{ color: "var(--chu-mo)" }}>
-            Chưa chọn thể loại nào. Chọn vài thể loại thì phần gợi ý ở trang
-            khám phá mới bám theo bạn được.
-          </p>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            {soThich.map((t) => (
-              <Chip key={t.ma} nhan={`${t.bieuTuong} ${t.nhan}`} chon />
-            ))}
-          </div>
+          </header>
         )}
-      </section>
 
-      <section className="mb-8">
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-semibold">Mục tiêu năm {namNay}</h2>
-          <Link
-            href="/cai-dat"
-            className="inline-flex min-h-11 items-center text-sm"
-            style={{ color: "var(--nhan)" }}
-          >
-            Đổi mục tiêu
-          </Link>
+        <div className="flex flex-wrap items-center gap-2 py-4">
+          {soThich.length === 0 ? (
+            <p className="text-[13px]" style={{ color: "var(--chu-mo)" }}>
+              Chưa chọn thể loại nào.{" "}
+              <Link href="/cai-dat" style={{ color: "var(--nhan)" }}>
+                Chọn vài thể loại
+              </Link>{" "}
+              thì phần gợi ý ở trang khám phá mới bám theo bạn được.
+            </p>
+          ) : (
+            <>
+              {soThich.map((t) => (
+                <Chip key={t.ma} nhan={`${t.bieuTuong} ${t.nhan}`} co="nho" />
+              ))}
+              <Link
+                href="/cai-dat"
+                className="inline-flex min-h-9 items-center text-[13px]"
+                style={{ color: "var(--nhan)" }}
+              >
+                Đổi
+              </Link>
+            </>
+          )}
         </div>
-        <div
-          className="flex items-center gap-4 rounded-xl border p-4"
-          style={{ borderColor: "var(--vien)", background: "var(--nen-noi)" }}
+
+        <DaiNgan />
+
+        <Link
+          href="/cai-dat"
+          className="flex min-h-[60px] items-center gap-3 py-4"
         >
-          <VongMucTieu
-            tiLe={
-              caiDat.mucTieuNam > 0
-                ? Math.min(1, soCuonNam / caiDat.mucTieuNam)
-                : 0
-            }
-            nhan="Đọc xong"
-            phu={`${soCuonNam} / ${caiDat.mucTieuNam} cuốn`}
+          <span className="text-2xl" aria-hidden>
+            💾
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-semibold">
+              Giữ lại dữ liệu đọc
+            </span>
+            <span className="block text-[13px]" style={{ color: "var(--chu-mo)" }}>
+              Mọi thứ đang nằm trong máy này. Xoá trình duyệt là mất; xuất một
+              bản sao ở cài đặt.
+            </span>
+          </span>
+          <span aria-hidden style={{ color: "var(--chu-mo)" }}>
+            ›
+          </span>
+        </Link>
+
+        <DaiNgan />
+
+        <section className="py-4" id="sach-de-doi">
+          <TieuDeMuc
+            tieuDe="Sách để đời"
+            moTa="Những cuốn bạn sẽ nhắc tới đầu tiên khi có người hỏi nên đọc gì."
           />
-          <p className="text-sm" style={{ color: "var(--chu-mo)" }}>
-            {soCuonNam >= caiDat.mucTieuNam
-              ? "Đủ mục tiêu năm nay rồi. Đặt mức cao hơn ở trang cài đặt nếu muốn."
-              : `Còn ${caiDat.mucTieuNam - soCuonNam} cuốn nữa là đủ. Sách chuyển sang “đã đọc” trong năm ${namNay} mới được tính.`}
-          </p>
-        </div>
-      </section>
+          <ul className="grid grid-cols-3 gap-3">
+            {oDeDoi.map((ref, i) => {
+              const s = ref ? sach.get(ref) : undefined;
 
-      <section className="mb-8">
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-semibold">Thói quen đọc</h2>
-          <Link
-            href="/toi/thong-ke"
-            className="inline-flex min-h-11 items-center text-sm"
-            style={{ color: "var(--nhan)" }}
-          >
-            Xem thống kê đầy đủ
-          </Link>
-        </div>
+              if (!ref || !s) {
+                return (
+                  <li key={`trong-${i}`}>
+                    <Link
+                      href="/kham-pha"
+                      className="flex aspect-[3/4] flex-col items-center justify-center gap-1 rounded-2xl text-center"
+                      style={{
+                        background: "var(--nen-phu)",
+                        color: "var(--chu-mo)",
+                      }}
+                    >
+                      <span className="text-2xl" aria-hidden>
+                        +
+                      </span>
+                      <span className="px-2 text-[12px]">Thêm cuốn</span>
+                    </Link>
+                  </li>
+                );
+              }
 
-        <div
-          className="rounded-xl border p-4"
-          style={{ borderColor: "var(--vien)", background: "var(--nen-noi)" }}
-        >
-          <p className="mb-3">
-            <span className="text-xl font-semibold tabular-nums">{streak}</span>{" "}
-            ngày liền ·{" "}
-            <span className="tabular-nums">
-              {dinhDangThoiLuong(tongGiay)}
-            </span>{" "}
-            tổng cộng
-          </p>
-          <ul className="flex flex-col gap-2">
-            {nhanXet.map((n) => (
-              <li key={n.ma} className="text-sm">
-                {n.chu}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="mb-8">
-        <h2 className="mb-1 text-lg font-semibold">Sách để đời</h2>
-        <p className="mb-3 text-sm" style={{ color: "var(--chu-mo)" }}>
-          Những cuốn bạn sẽ nhắc tới đầu tiên khi có người hỏi nên đọc gì. Đánh
-          dấu ở trang chi tiết của từng cuốn.
-        </p>
-
-        <ul className={LUOI_SACH}>
-          {(toi?.sachDeDoi ?? []).map((ref) => {
-            const s = sach.get(ref);
-            if (!s) return null;
-            return (
-              <li key={ref}>
-                <TheSach
-                  href={duongDanSach(s)}
-                  title={s.title}
-                  author={s.author}
-                  cover={s.cover}
-                />
-                <button
-                  type="button"
-                  onClick={() => void boSachDeDoi(ref)}
-                  className="mt-1 text-xs"
-                  style={{ color: "var(--chu-mo)" }}
-                >
-                  Bỏ đánh dấu
-                </button>
-              </li>
-            );
-          })}
-
-          {/* Ô trống cuối hàng: chỗ đứng cho cuốn tiếp theo, cũng là lối vào
-              trang khám phá khi giá còn trắng. */}
-          <li>
-            <Link
-              href="/kham-pha"
-              className="flex aspect-[2/3] flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-center"
-              style={{ borderColor: "var(--vien)", color: "var(--chu-mo)" }}
-            >
-              <span className="text-2xl" aria-hidden>
-                +
-              </span>
-              <span className="px-2 text-xs">Thêm cuốn để đời</span>
-            </Link>
-          </li>
-        </ul>
-      </section>
-
-      <section className="mb-8">
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-semibold">Ghi chép gần đây</h2>
-          <Link
-            href="/toi/ghi-chep"
-            className="inline-flex min-h-11 items-center text-sm"
-            style={{ color: "var(--nhan)" }}
-          >
-            Xem tất cả ({demGhiChep["trich-doan"]} trích đoạn ·{" "}
-            {demGhiChep["cam-nhan"]} cảm nhận · {demGhiChep["mot-dong"]} một
-            dòng)
-          </Link>
-        </div>
-
-        {ghiChep.length === 0 ? (
-          <p style={{ color: "var(--chu-mo)" }}>
-            Bạn chưa ghi gì. Mở một cuốn sách rồi viết ở cuối trang.
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {ghiChep.slice(0, 3).map((g) => {
-              const s = sach.get(g.sachRef);
               return (
-                <li key={g.id}>
-                  <TheGhiChep
-                    tenTacGia={toi?.ten ?? "Bạn"}
-                    kieu={g.kieu}
-                    noiDung={g.noiDung}
-                    createdAt={g.createdAt}
-                    thich={g.thich}
-                    tenSach={s?.title}
-                    hrefSach={s ? duongDanSach(s) : undefined}
-                    phuChu={g.riengTu ? "🔒 chỉ mình tôi" : "🌏 công khai"}
-                  />
+                <li key={ref}>
+                  <Link
+                    href={duongDanSach(s)}
+                    className="block aspect-[3/4] overflow-hidden rounded-2xl"
+                    style={{ boxShadow: "0 2px 8px rgba(15,23,42,.12)" }}
+                  >
+                    <BiaSach
+                      title={s.title}
+                      author={s.author}
+                      cover={s.cover}
+                    />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => void boSachDeDoi(ref)}
+                    className="mt-1 min-h-9 text-[12px]"
+                    style={{ color: "var(--chu-mo)" }}
+                  >
+                    Bỏ đánh dấu
+                  </button>
                 </li>
               );
             })}
           </ul>
-        )}
-      </section>
+        </section>
 
-      <section className="mb-8">
-        <h2 className="mb-1 text-lg font-semibold">Vài con số khác</h2>
-        <p className="mb-3 text-sm" style={{ color: "var(--chu-mo)" }}>
-          Xếp hạng tính trên các thành viên mẫu trong máy này, chưa phải bảng
-          xếp hạng thật.
-        </p>
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <DaiNgan />
+
+        <section className="py-4">
+          <TieuDeMuc
+            tieuDe={`Mục tiêu năm ${namNay}`}
+            phai={
+              <Link
+                href="/cai-dat"
+                className="inline-flex min-h-11 shrink-0 items-center text-[13px]"
+                style={{ color: "var(--chu-mo)" }}
+              >
+                Đổi mục tiêu
+              </Link>
+            }
+          />
+          <div className="flex items-baseline justify-between">
+            <span className="text-[19px] font-bold tabular-nums">
+              {Math.round(tiLeNam * 100)}%
+            </span>
+            <span className="text-[13px]" style={{ color: "var(--chu-mo)" }}>
+              {soCuonNam} / {caiDat.mucTieuNam} cuốn
+            </span>
+          </div>
+          <div className="mt-2">
+            <ThanhTienDo tiLe={tiLeNam} day={8} />
+          </div>
+          <p className="mt-2 text-[13px]" style={{ color: "var(--chu-mo)" }}>
+            {soCuonNam >= caiDat.mucTieuNam
+              ? "Đủ mục tiêu năm nay rồi. Đặt mức cao hơn ở trang cài đặt nếu muốn."
+              : `Còn ${caiDat.mucTieuNam - soCuonNam} cuốn nữa là đủ. Sách chuyển sang “đã đọc” trong năm ${namNay} mới được tính.`}
+          </p>
+        </section>
+
+        <DaiNgan />
+
+        <section className="py-4">
+          <TieuDeMuc
+            tieuDe="Thói quen đọc"
+            hrefTatCa="/toi/thong-ke"
+            nhanTatCa="Thống kê đầy đủ"
+          />
+          <p className="mb-2">
+            <span className="text-[19px] font-bold tabular-nums">{streak}</span>{" "}
+            ngày liền ·{" "}
+            <span className="tabular-nums">{dinhDangThoiLuong(tongGiay)}</span>{" "}
+            tổng cộng
+          </p>
+          <ul className="flex flex-col gap-1.5">
+            {nhanXet.map((n) => (
+              <li key={n.ma} className="text-[14px]">
+                {n.chu}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <DaiNgan />
+
+        <section className="py-4">
+          <TieuDeMuc tieuDe="Giá sách của bạn" hrefTatCa="/gia-sach" />
+          <dl className="grid grid-cols-4 text-center">
+            {[
+              ["Đang đọc", dem["dang-doc"]],
+              ["Đã đọc", dem["da-doc"]],
+              ["Muốn đọc", dem["muon-doc"]],
+              ["Ghi chép", ghiChep.length],
+            ].map(([nhan, so]) => (
+              <div key={nhan}>
+                <dd className="text-[19px] font-bold tabular-nums">{so}</dd>
+                <dt className="text-[12px]" style={{ color: "var(--chu-mo)" }}>
+                  {nhan}
+                </dt>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <DaiNgan />
+
+        <section className="py-4">
+          <TieuDeMuc
+            tieuDe="Ghi chép gần đây"
+            hrefTatCa="/toi/ghi-chep"
+            nhanTatCa={`${demGhiChep["trich-doan"]} trích đoạn · ${demGhiChep["cam-nhan"]} cảm nhận · ${demGhiChep["mot-dong"]} một dòng`}
+          />
+
+          {ghiChep.length === 0 ? (
+            <p style={{ color: "var(--chu-mo)" }}>
+              Bạn chưa ghi gì. Mở một cuốn sách rồi viết ở cuối trang.
+            </p>
+          ) : (
+            <ul className="flex flex-col gap-3">
+              {ghiChep.slice(0, 3).map((g) => {
+                const s = sach.get(g.sachRef);
+                return (
+                  <li key={g.id}>
+                    <TheGhiChep
+                      tenTacGia={toi?.ten ?? "Bạn"}
+                      kieu={g.kieu}
+                      noiDung={g.noiDung}
+                      createdAt={g.createdAt}
+                      thich={g.thich}
+                      tenSach={s?.title}
+                      hrefSach={s ? duongDanSach(s) : undefined}
+                      phuChu={g.riengTu ? "🔒 chỉ mình tôi" : "🌏 công khai"}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+
+        <DaiNgan />
+
+        <section className="py-4">
+          <TieuDeMuc
+            tieuDe="Vài con số khác"
+            moTa="Xếp hạng tính trên các thành viên mẫu trong máy này, chưa phải bảng xếp hạng thật."
+          />
+          <dl className="grid grid-cols-4 text-center">
+            {[
+              ["Xếp hạng", `${hang.hang}/${hang.tong}`],
+              ["Mỗi tháng", `${phutMoiThang} phút`],
+              ["Đang chia sẻ", `${soTepChiaSe}`],
+              ["Nhóm đã vào", `${soClbDaVao}`],
+            ].map(([nhan, gia]) => (
+              <div key={nhan}>
+                <dd className="text-[17px] font-bold tabular-nums">{gia}</dd>
+                <dt className="text-[12px]" style={{ color: "var(--chu-mo)" }}>
+                  {nhan}
+                </dt>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <DaiNgan />
+
+        <ul className="flex flex-wrap gap-2 py-4">
           {[
-            ["Xếp hạng đọc", `${hang.hang}/${hang.tong}`],
-            ["Mỗi tháng", `${phutMoiThang} phút`],
-            ["File đang chia sẻ", `${soTepChiaSe}`],
-            ["Nhóm đã vào", `${soClbDaVao}`],
-          ].map(([nhan, gia]) => (
-            <div
-              key={nhan}
-              className="rounded-xl border px-4 py-3"
-              style={{
-                borderColor: "var(--vien)",
-                background: "var(--nen-noi)",
-              }}
-            >
-              <dt className="text-sm" style={{ color: "var(--chu-mo)" }}>
-                {nhan}
-              </dt>
-              <dd className="text-xl font-semibold tabular-nums">{gia}</dd>
-            </div>
+            { href: "/toi/so-thich", nhan: "Phân tích sở thích" },
+            { href: "/toi/thong-ke", nhan: "Thống kê đọc" },
+            { href: "/gia-sach", nhan: "Giá sách" },
+            { href: "/cai-dat", nhan: "Cài đặt" },
+          ].map((l) => (
+            <li key={l.href}>
+              <Link
+                href={l.href}
+                className="inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold"
+                style={{ background: "var(--nen-phu)", color: "var(--chu)" }}
+              >
+                {l.nhan}
+              </Link>
+            </li>
           ))}
-        </dl>
-      </section>
+        </ul>
+      </div>
+    </>
+  );
+}
 
-      <ul className="flex flex-wrap gap-2">
-        {[
-          { href: "/toi/so-thich", nhan: "Phân tích sở thích" },
-          { href: "/toi/thong-ke", nhan: "Thống kê đọc" },
-          { href: "/gia-sach", nhan: "Giá sách" },
-          { href: "/cai-dat", nhan: "Cài đặt" },
-        ].map((l) => (
-          <li key={l.href}>
-            <Link
-              href={l.href}
-              className="inline-block rounded-xl border px-4 py-2 text-sm font-medium"
-              style={{
-                borderColor: "var(--vien)",
-                background: "var(--nen-noi)",
-              }}
-            >
-              {l.nhan}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
+function IconCaiDat() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-6 w-6"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.9}
+      strokeLinecap="round"
+      aria-hidden
+    >
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </svg>
   );
 }
