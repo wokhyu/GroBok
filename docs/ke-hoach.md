@@ -195,7 +195,7 @@ Các giá trị chữ mờ và màu nhấn đã được chỉnh lại sau khi �
 - Rà tương phản chữ/nền theo WCAG trên cả ba giao diện (sáng, tối, giấy) và bảy tuyến chính, tính cả nền trong suốt của header và thanh tab: không còn chỗ nào dưới ngưỡng. Ba chỗ hỏng tìm được đã sửa: chữ mờ quá nhạt ở cả ba bảng màu, chữ trắng viết cứng trên nền nhấn, và màu nhấn của giao diện giấy đặt trên chip `--nhan-mo`.
 - Chạy lại luồng câu lạc bộ trong Chrome: vào nhóm, gửi tin nhắn, tải lại trang thì tin vẫn còn; tham gia thử thách thì nút đổi thành "Rời thử thách"; console sạch.
 - Nâng vùng chạm trong `src/components/reader/ThanhTts.tsx` lên 44px — việc còn nợ từ đợt trước, nay đã xong.
-- Còn nợ: kiểm chứng trình đọc với sách nhiều trang (`sach-dai.epub`) và nhánh PDF (`tai-lieu-thu.pdf`); G13 Supabase.
+- Còn nợ: G13 Supabase.
 
 Lưu ý khi chạy lại các kịch bản kiểm chứng: `npm run build` xoá chunk của `npm run dev`, nên máy chủ dev đang chạy sẽ trả 404 cho `_next/static/chunks/main-app.js` và mọi trang chỉ hiện phần dựng sẵn (chữ "Đang mở…"). Khởi động lại dev trước khi rà bằng trình duyệt.
 
@@ -227,12 +227,19 @@ Lưu ý khi chạy lại các kịch bản kiểm chứng: `npm run build` xoá 
 - Rà bề ngang 375px bằng Chrome headless qua CDP trên 19 tuyến: không tuyến nào có thanh cuộn ngang (`scrollWidth == clientWidth == 375`), không nội dung nào bị thanh tab dưới hay nút `+` che. Các vùng chạm dưới 44px đã được nâng bằng `min-h-11`; riêng liên kết tiêu đề trong thẻ, tên tác giả trên bảng tin và nút "xem thêm" giữa đoạn văn cố tình giữ nhỏ để không phá nhịp thẻ, mỗi thẻ đều đã có một nút hành động đủ 44px bên cạnh.
 - Trình đọc EPUB (file thử một chương): mở sách, ẩn khung điều hướng, bảng "Aa" đổi kiểu chữ / cỡ chữ / giãn dòng / nền ăn ngay vào iframe, console sạch. Đọc to chạy đủ vòng: "Nghe trang này" → tô sáng đoạn đang đọc → "Tạm dừng" → "Tiếp tục" → "Dừng" trả về trạng thái đầu.
 
-Còn lại (lần sau làm tiếp):
+Còn lại lúc đó, nay đã xong trong đợt D (xem phần "Kiểm chứng trình đọc" bên dưới): sách nhiều trang, nhánh PDF, đọc to trên PDF, vùng chạm trong `ThanhTts`. Chỉ còn G13 — Supabase, đợt sau.
 
-- Kiểm chứng trình đọc với sách nhiều trang: lật trang bằng phím và vùng bấm hai bên, phần trăm tiến độ tăng, tải lại trang vẫn đúng vị trí, quay về `/thu-vien` thấy thanh tiến độ trên bìa. Hai file thử đã dựng sẵn trong thư mục tạm: `sach-dai.epub` (ba chương) và `tai-lieu-thu.pdf` (ba trang), đã tải lên thư viện nhưng chưa mở kiểm.
-- Kiểm nhánh PDF của trình đọc (`TrinhDocPdf`) và đọc to trên PDF.
-- Nâng vùng chạm trong thanh đọc to (`ThanhTts`): các nút và hai ô chọn đang cao 36px, chưa đủ 44px. Tuyến `/doc/[id]` nằm ngoài đợt rà 375px vừa rồi nên cần rà riêng.
-- G13 — Supabase, đợt sau.
+## Kiểm chứng trình đọc (ghi lại ngày 20/08/2026)
+
+Chạy trong Chrome headless qua CDP, tải file lên bằng `DOM.setFileInputFiles` nên đi đúng đường của người dùng thật. Hai file thử: `sach-dai.epub` (ba chương) và `tai-lieu-thu.pdf` (ba trang).
+
+- **EPUB nhiều chương**: mở sách hiện chương 1 ở 0%; lật phải bốn lần lên 30%, sáu lần nữa sang chương 3 ở 70%; tải lại trang vẫn đúng chương 3 và 70%; lật trái một lần về chương 2 ở 65%. Thanh tiến độ trong header khớp với số phần trăm (`width: 65.2174%`).
+- **Thư viện**: quay về `/thu-vien` thấy bìa cuốn đó ghi 65%.
+- **Đọc to trên EPUB**: máy có 22 giọng; "Nghe" mở thanh điều khiển, "Nghe trang này" chạy và hiện câu đang đọc ("Doan van so 1 cua chuong 2."), "Tạm dừng" rồi "Dừng" trả về trạng thái đầu.
+- **PDF**: trang dựng bằng canvas, header ghi "1 / 3" ở 33%; lật hai lần sang "3 / 3" ở 100%. Đọc to trên PDF cũng chạy, câu đang đọc lấy đúng từ trang hiện tại ("Trang 3 - Cuon PDF Thu Nghiem Dong so 1…").
+- Console sạch trong cả hai nhánh.
+
+Lưu ý khi đọc kết quả: số phần trăm trong header ẩn dưới bề ngang `sm`, muốn đo bằng script thì phải mở ở bề ngang máy tính hoặc đọc `style.width` của thanh tiến độ.
 
 ## Cách kiểm chứng mỗi giai đoạn
 
