@@ -7,16 +7,8 @@ import {
   LoiKhoFile,
   type MucDem,
 } from "@/lib/khoFile";
+import { khoaSoHuu, tinhDaDung } from "./fileChung";
 import type { KhoFile } from "./types";
-
-const khoaSoHuu = (hash: string, nguoiId: string) => `${hash}|${nguoiId}`;
-
-async function tinhDaDung(nguoiId: string): Promise<number> {
-  const ds = await db.fileSoHuu.where("nguoiId").equals(nguoiId).toArray();
-  let tong = 0;
-  for (const f of ds) tong += f.soByte;
-  return tong;
-}
 
 /**
  * Kho file nằm trong IndexedDB của chính máy đang mở.

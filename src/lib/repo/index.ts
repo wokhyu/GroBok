@@ -1,4 +1,4 @@
-import { khoFileLocal } from "./fileLocal";
+import { KHO_TREN_MANG, khoFileHienTai } from "./khoFileHienTai";
 import { khoLocal } from "./local";
 import type { KhoDuLieu, KhoFile } from "./types";
 
@@ -8,10 +8,9 @@ import type { KhoDuLieu, KhoFile } from "./types";
  */
 export const kho: KhoDuLieu = khoLocal;
 
-/**
- * Kho file nhị phân. Đổi riêng dòng này khi chuyển file sách sang kho đối
- * tượng — metadata ở trên và file ở đây không buộc phải đổi cùng lúc.
- */
-export const khoFile: KhoFile = khoFileLocal;
+/** Kho file nhị phân; xem `khoFileHienTai.ts` để biết cách chọn. */
+export const khoFile: KhoFile = khoFileHienTai;
+
+export { KHO_TREN_MANG };
 
 export type { KhoDuLieu, KhoFile };

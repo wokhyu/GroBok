@@ -262,7 +262,11 @@ export interface ThongBao {
  */
 export interface FileKho {
   hash: string;
-  blob: Blob;
+  /**
+   * Nội dung. Bỏ trống khi kho thật nằm trên mạng và bản trong máy đã bị dọn:
+   * lúc đó dòng này chỉ còn là metadata, đọc lại thì tải về rồi điền vào.
+   */
+  blob?: Blob;
   soByte: number;
   dinhDang: DinhDangSach;
   taoLuc: number;

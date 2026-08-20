@@ -158,7 +158,7 @@ Kiểm chứng: 74/74 test logic, `tsc --noEmit` sạch, lint sạch, build sạ
 
 Viết `src/lib/repo/supabase.ts` cài cùng interface `KhoDuLieu`, đổi một dòng export trong `src/lib/repo/index.ts`. Auth magic link, ảnh vào Storage (bảng `anh` local thành bộ đệm ngoại tuyến), chat câu lạc bộ chuyển sang Realtime.
 
-### G14 — Kho file mở rộng được (phần không cần khoá đã xong)
+### G14 — Kho file mở rộng được (đã chạy thật với R2)
 
 File sách tách khỏi metadata: metadata ở Postgres của Supabase, còn nội dung file ở kho đối tượng Cloudflare R2. Lý do chọn R2 là băng thông ra không mất tiền — sách được mở đi mở lại nên tiền thật nằm ở lượt tải xuống chứ không ở dung lượng lưu. Ở mức 300 người và 320GB tải mỗi tháng, R2 tốn khoảng 0,8 đô một tháng trong khi Supabase Storage hay S3 tốn khoảng 30 đô. Mười GB đầu ở R2 và gói miễn phí của Supabase gánh được giai đoạn đầu, nên khởi điểm là 0 đồng.
 
@@ -178,7 +178,19 @@ Bốn luật giữ cho chi phí không phình:
 - `kho.datChiaSeSach` và `kho.xoaSach` đi qua kho file, nên hạn mức tính đúng ngay từ bây giờ; `/thu-vien/nhom` hiện thanh "Đã dùng … trên 2,0 GB", `/thu-vien` hiện câu báo lỗi khi quá cỡ hoặc hết chỗ.
 - `docs/luoc-do-kho-file.sql` — lược đồ Postgres tương ứng: hai bảng trên, trigger chặn hạn mức, trigger dọn nội dung không còn ai giữ (đẩy khoá vào hàng đợi `file_cho_xoa` để tác vụ nền xoá trong R2), và chính sách RLS.
 
-Còn lại khi có khoá: route máy chủ cấp URL ký hạn ngắn sau khi kiểm phiên đăng nhập, `src/lib/repo/fileR2.ts` cài cùng interface `KhoFile`, và tác vụ nền đọc `file_cho_xoa`. Khoá R2 không bao giờ được gửi xuống trình duyệt.
+Phần cần khoá, dựng sau khi có bucket `grobok-sach` thật:
+
+- `src/lib/kySigV4.ts` — tự ký URL theo AWS Signature Version 4 bằng `crypto.subtle`, không kéo `@aws-sdk` vào. Ký dạng tham số truy vấn với `UNSIGNED-PAYLOAD`, chỉ ký header `host`, vùng `auto`. `tests/kySigV4.test.mts` đối chiếu với vector mẫu chính thức của AWS.
+- `src/app/api/kho-file/route.ts` — chỗ duy nhất đọc khoá R2. Nhận `viec` là `day` / `tai` / `xoa`, kiểm chuỗi băm phải đúng 64 ký tự hex rồi **tự dựng đường dẫn từ chuỗi băm đó**, nên người gọi không trỏ được vào khoá bất kỳ. `day` và `tai` trả về URL ký hạn 10 phút; `xoa` thì máy chủ tự gọi DELETE để khỏi phải mở CORS cho DELETE. Route trả 503 khi thiếu khoá và **503 khi chạy ở production** — đây là chốt chặn tạm, phải thay bằng kiểm phiên Supabase (G13) trước khi đưa lên mạng, vì hiện chưa có gì ngăn người lạ gọi.
+- `src/lib/repo/fileR2.ts` — cài `KhoFile` trên R2: xin URL từ route, kiểm cỡ và hạn mức, băm nội dung, **thấy chuỗi băm đã có trong kho thì bỏ qua luôn lượt tải lên** (chỗ khử trùng lặp phát huy), tải lên rồi ghi bản đệm trong máy. `boSoHuu` về 0 người giữ thì nhờ route xoá khỏi R2.
+- `src/lib/repo/fileChung.ts` — phần dùng chung của hai bản cài đặt; `src/lib/repo/khoFileHienTai.ts` — chọn kho theo `NEXT_PUBLIC_KHO` (`mang` hoặc `local`), để riêng file cho khỏi vòng import, kèm cờ `KHO_TREN_MANG` cho phần chữ trong giao diện nói đúng file đi đâu.
+- `.env.example` — danh sách biến cần điền. Khoá R2 và `SUPABASE_SERVICE_ROLE_KEY` tuyệt đối không được mang tiền tố `NEXT_PUBLIC_`: biến có tiền tố đó bị Next nhét thẳng vào gói tải xuống trình duyệt.
+
+Bucket giữ ở chế độ riêng tư: không bật public access, không bật tên miền `r2.dev`. File chỉ ra ngoài qua URL ký hạn ngắn do máy chủ cấp. Token API giới hạn đúng bucket `grobok-sach`, quyền Object Read & Write.
+
+Kiểm chứng ngày 20/08/2026 (chạy thật, không phải giả lập): ký URL rồi PUT trả 200, GET trả 200 và nội dung khớp từng byte với `content-type: application/epub+zip`, DELETE trả 204, GET sau khi xoá trả 404, URL hết hạn trả 403. Chạy tiếp qua giao diện với `NEXT_PUBLIC_KHO=mang`: tải sách lên `/thu-vien` rồi bấm "Chia sẻ với nhóm" thì trình duyệt PUT thẳng lên R2 (200), HEAD từ ngoài xác nhận object có thật đúng 2429 byte; bấm "Ngừng chia sẻ" thì hai bảng trong máy sạch, `Book.fileHash` về rỗng và HEAD trả 404. Console không lỗi.
+
+Còn lại: thay chốt chặn production bằng kiểm phiên Supabase, và tác vụ nền đọc hàng đợi `file_cho_xoa`. Khoá R2 không bao giờ được gửi xuống trình duyệt.
 
 ## Đợt D — dựng lại giao diện theo bố cục Flybook (xong)
 
@@ -217,7 +229,7 @@ Các giá trị chữ mờ và màu nhấn đã được chỉnh lại sau khi �
 - Rà tương phản chữ/nền theo WCAG trên cả ba giao diện (sáng, tối, giấy) và bảy tuyến chính, tính cả nền trong suốt của header và thanh tab: không còn chỗ nào dưới ngưỡng. Ba chỗ hỏng tìm được đã sửa: chữ mờ quá nhạt ở cả ba bảng màu, chữ trắng viết cứng trên nền nhấn, và màu nhấn của giao diện giấy đặt trên chip `--nhan-mo`.
 - Chạy lại luồng câu lạc bộ trong Chrome: vào nhóm, gửi tin nhắn, tải lại trang thì tin vẫn còn; tham gia thử thách thì nút đổi thành "Rời thử thách"; console sạch.
 - Nâng vùng chạm trong `src/components/reader/ThanhTts.tsx` lên 44px — việc còn nợ từ đợt trước, nay đã xong.
-- Còn nợ: G13 Supabase, và phần cần khoá của G14 (kho file trên R2).
+- Còn nợ: G13 Supabase (kéo theo phần kiểm phiên đăng nhập của G14).
 
 Lưu ý khi chạy lại các kịch bản kiểm chứng: `npm run build` xoá chunk của `npm run dev`, nên máy chủ dev đang chạy sẽ trả 404 cho `_next/static/chunks/main-app.js` và mọi trang chỉ hiện phần dựng sẵn (chữ "Đang mở…"). Khởi động lại dev trước khi rà bằng trình duyệt.
 

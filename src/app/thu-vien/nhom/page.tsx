@@ -10,7 +10,7 @@ import {
 } from "@/lib/chiaSe";
 import { TOI, type Book, type NguoiDung } from "@/lib/db";
 import { HAN_MUC_MOI_NGUOI, tiLeHanMuc } from "@/lib/khoFile";
-import { kho, khoFile } from "@/lib/repo";
+import { KHO_TREN_MANG, kho, khoFile } from "@/lib/repo";
 
 export default function TrangKhoSachNhom() {
   const [dsSach, setDsSach] = useState<Book[]>([]);
@@ -69,11 +69,20 @@ export default function TrangKhoSachNhom() {
         className="mt-4 rounded-xl border p-4 text-sm"
         style={{ borderColor: "var(--vien)", color: "var(--chu-mo)" }}
       >
-        <p>
-          Danh sách này hiện <strong>chỉ nằm trong máy này</strong>. Bật chia sẻ
-          mới là đánh dấu, file chưa gửi đi đâu cả; đồng bộ thật sẽ có khi dựng
-          xong backend.
-        </p>
+        {KHO_TREN_MANG ? (
+          <p>
+            Bật chia sẻ là <strong>file được tải lên kho nhóm</strong> (Cloudflare
+            R2, bucket riêng, chỉ ra ngoài qua đường dẫn ký hạn ngắn). Tắt chia sẻ
+            thì file bị xoá khỏi kho. Danh sách thành viên khác chưa hiện vì phần
+            đồng bộ metadata còn đang dựng.
+          </p>
+        ) : (
+          <p>
+            Danh sách này hiện <strong>chỉ nằm trong máy này</strong>. Bật chia sẻ
+            mới là đánh dấu, file chưa gửi đi đâu cả; đồng bộ thật sẽ có khi dựng
+            xong backend.
+          </p>
+        )}
         <p className="mt-2">
           Khi đó, chỉ chia sẻ những cuốn bạn có quyền phát tán: sách tự viết,
           sách miễn phí, sách hết hạn bản quyền hoặc sách được tác giả cho phép.

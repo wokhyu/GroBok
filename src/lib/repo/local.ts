@@ -1,7 +1,7 @@
 import { CAI_DAT_MAC_DINH, db, TOI, type Anh, type Settings } from "@/lib/db";
 import { chuyenTrangThai } from "@/lib/giaSach";
 import { chuaKhongDau } from "@/lib/vietnamese";
-import { khoFileLocal } from "./fileLocal";
+import { khoFileHienTai } from "./khoFileHienTai";
 import type { KhoDuLieu } from "./types";
 
 /** Bản cài đặt lưu hoàn toàn trên máy người dùng, dùng IndexedDB qua Dexie. */
@@ -22,7 +22,7 @@ export const khoLocal: KhoDuLieu = {
   async xoaSach(id) {
     // Bỏ sở hữu trước, không thì hạn mức vẫn tính cuốn đã xoá.
     const sach = await db.books.get(id);
-    if (sach?.fileHash) await khoFileLocal.boSoHuu(sach.fileHash, TOI);
+    if (sach?.fileHash) await khoFileHienTai.boSoHuu(sach.fileHash, TOI);
 
     await db.transaction(
       "rw",
@@ -49,13 +49,13 @@ export const khoLocal: KhoDuLieu = {
     // này là lúc file được đẩy đi thật, phần còn lại của app không đổi.
     let fileHash = sach.fileHash;
     if (chiaSe) {
-      fileHash = await khoFileLocal.day(sach.file, {
+      fileHash = await khoFileHienTai.day(sach.file, {
         nguoiId: TOI,
         ten: sach.title,
         dinhDang: sach.format,
       });
     } else if (fileHash) {
-      await khoFileLocal.boSoHuu(fileHash, TOI);
+      await khoFileHienTai.boSoHuu(fileHash, TOI);
       fileHash = undefined;
     }
 

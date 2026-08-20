@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import type { Book } from "@/lib/db";
 import { LoiNhapSach, nhapSach } from "@/lib/nhapSach";
+import { KHO_TREN_MANG } from "@/lib/repo";
 
 interface Props {
   onXong: (sachMoi: Book[]) => void;
@@ -78,7 +79,9 @@ export function KhungTaiLen({ onXong }: Props) {
           {dangXuLy ? "Đang thêm sách…" : "Kéo thả file EPUB hoặc PDF vào đây"}
         </p>
         <p className="mb-4 text-sm" style={{ color: "var(--chu-mo)" }}>
-          Sách chỉ nằm trên máy bạn, không tải lên đâu cả.
+          {KHO_TREN_MANG
+            ? "Sách vào thẳng máy bạn; chỉ cuốn nào bạn bật chia sẻ mới được tải lên kho nhóm."
+            : "Sách chỉ nằm trên máy bạn, không tải lên đâu cả."}
         </p>
 
         <button
