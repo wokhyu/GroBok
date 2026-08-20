@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { BiaSach } from "@/components/chung/BiaSach";
 import { KhungTaiLen } from "@/components/library/KhungTaiLen";
 import { TOI, type Book, type Progress } from "@/lib/db";
+import { LoiKhoFile } from "@/lib/khoFile";
 import { kho } from "@/lib/repo";
 import { chuaKhongDau } from "@/lib/vietnamese";
 
@@ -22,6 +23,7 @@ export default function TrangThuVien() {
   const [tuKhoa, setTuKhoa] = useState("");
   const [sapXep, setSapXep] = useState<CachSapXep>("moi-them");
   const [dangNap, setDangNap] = useState(true);
+  const [loiChiaSe, setLoiChiaSe] = useState("");
 
   useEffect(() => {
     let huy = false;
@@ -65,7 +67,15 @@ export default function TrangThuVien() {
 
   async function doiChiaSe(sach: Book) {
     const moi = !sach.chiaSeNhom;
-    await kho.datChiaSeSach(sach.id, moi);
+    setLoiChiaSe("");
+    try {
+      await kho.datChiaSeSach(sach.id, moi);
+    } catch (e) {
+      // Kho file chặn vì quá cỡ hoặc hết hạn mức; lỗi khác thì để nổi lên.
+      if (!(e instanceof LoiKhoFile)) throw e;
+      setLoiChiaSe(`"${sach.title}": ${e.message}`);
+      return;
+    }
     setDsSach((truoc) =>
       truoc.map((s) =>
         s.id === sach.id
@@ -99,6 +109,15 @@ export default function TrangThuVien() {
           )}
         </Link>
       </div>
+
+      {loiChiaSe && (
+        <p
+          className="mb-4 rounded-xl px-3 py-2 text-sm"
+          style={{ background: "var(--nen-phu)", color: "#b91c1c" }}
+        >
+          {loiChiaSe}
+        </p>
+      )}
 
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <input

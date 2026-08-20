@@ -9,23 +9,28 @@ import {
   tongDungLuong,
 } from "@/lib/chiaSe";
 import { TOI, type Book, type NguoiDung } from "@/lib/db";
-import { kho } from "@/lib/repo";
+import { HAN_MUC_MOI_NGUOI, tiLeHanMuc } from "@/lib/khoFile";
+import { kho, khoFile } from "@/lib/repo";
 
 export default function TrangKhoSachNhom() {
   const [dsSach, setDsSach] = useState<Book[]>([]);
   const [nguoi, setNguoi] = useState<NguoiDung[]>([]);
   const [dangNap, setDangNap] = useState(true);
+  const [daDung, setDaDung] = useState(0);
 
   useEffect(() => {
     let huy = false;
-    Promise.all([kho.layDanhSachSach(), kho.layTatCaNguoiDung()]).then(
-      ([sach, nd]) => {
-        if (huy) return;
-        setDsSach(sach);
-        setNguoi(nd);
-        setDangNap(false);
-      },
-    );
+    Promise.all([
+      kho.layDanhSachSach(),
+      kho.layTatCaNguoiDung(),
+      khoFile.daDung(TOI),
+    ]).then(([sach, nd, dung]) => {
+      if (huy) return;
+      setDsSach(sach);
+      setNguoi(nd);
+      setDaDung(dung);
+      setDangNap(false);
+    });
     return () => {
       huy = true;
     };
@@ -39,6 +44,7 @@ export default function TrangKhoSachNhom() {
 
   async function ngungChiaSe(sach: Book) {
     await kho.datChiaSeSach(sach.id, false);
+    setDaDung(await khoFile.daDung(TOI));
     setDsSach((truoc) =>
       truoc.map((s) =>
         s.id === sach.id
@@ -89,6 +95,8 @@ export default function TrangKhoSachNhom() {
                 {moTaDungLuong(tongDungLuong(nhom.cuaToi))}
               </span>
             </div>
+
+            <ThanhHanMuc daDung={daDung} />
 
             {nhom.cuaToi.length === 0 ? (
               <p className="text-sm" style={{ color: "var(--chu-mo)" }}>
@@ -155,6 +163,35 @@ export default function TrangKhoSachNhom() {
           </section>
         </>
       )}
+    </div>
+  );
+}
+
+/**
+ * Chỗ mỗi người được chiếm trong kho chung.
+ *
+ * Hiện kho vẫn nằm trong máy nên hạn mức chưa tốn tiền ai cả, nhưng để sẵn con
+ * số ngay từ bây giờ thì lúc chuyển kho lên mạng không ai bị bất ngờ.
+ */
+function ThanhHanMuc({ daDung }: { daDung: number }) {
+  const tiLe = tiLeHanMuc(daDung);
+  return (
+    <div className="mb-4">
+      <div
+        className="h-1.5 w-full overflow-hidden rounded-full"
+        style={{ background: "var(--nen-phu)" }}
+      >
+        <div
+          className="h-full rounded-full"
+          style={{
+            width: `${Math.max(tiLe * 100, daDung > 0 ? 2 : 0)}%`,
+            background: "var(--nhan)",
+          }}
+        />
+      </div>
+      <p className="mt-1.5 text-xs" style={{ color: "var(--chu-mo)" }}>
+        Đã dùng {moTaDungLuong(daDung)} trên {moTaDungLuong(HAN_MUC_MOI_NGUOI)}
+      </p>
     </div>
   );
 }

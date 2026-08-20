@@ -5,6 +5,7 @@ import type {
   Book,
   Bookmark,
   CauLacBo,
+  DinhDangSach,
   GhiChep,
   GiaSach,
   MucGiaSach,
@@ -139,4 +140,45 @@ export interface KhoDuLieu {
 
   /** Xoá sạch dữ liệu mẫu để nạp lại từ đầu. Không đụng tới sách người dùng tải lên. */
   xoaDuLieuMau(): Promise<void>;
+}
+
+/** Một file người dùng đang giữ trong kho chung. */
+export interface FileTrongKho {
+  hash: string;
+  ten: string;
+  soByte: number;
+  taoLuc: number;
+}
+
+export interface ThongTinDay {
+  nguoiId: string;
+  ten: string;
+  dinhDang: DinhDangSach;
+}
+
+/**
+ * Kho file nhị phân, tách hẳn khỏi `KhoDuLieu`.
+ *
+ * Hai thứ này sẽ nằm ở hai nơi khác nhau khi lên mạng: metadata ở Postgres,
+ * còn file ở kho đối tượng (Cloudflare R2). Giữ hai interface riêng để đổi
+ * từng bên một mà bên kia không phải sửa theo.
+ */
+export interface KhoFile {
+  /**
+   * Đẩy file lên kho rồi ghi nhận người sở hữu; trả về chuỗi băm làm khoá.
+   * Ném `LoiKhoFile` khi file quá cỡ hoặc người dùng hết hạn mức.
+   */
+  day(file: Blob, tt: ThongTinDay): Promise<string>;
+  /** Lấy nội dung ra; bản cài đặt qua mạng phải đọc bộ đệm trước khi tải về. */
+  tai(hash: string): Promise<Blob | undefined>;
+  /** Có sẵn trong máy không, để biết cuốn nào đọc được lúc mất mạng. */
+  coSan(hash: string): Promise<boolean>;
+  /** Bỏ sở hữu. Nội dung chỉ mất khi không còn ai giữ. */
+  boSoHuu(hash: string, nguoiId: string): Promise<void>;
+  /** Mới chia sẻ trước. */
+  layCuaNguoi(nguoiId: string): Promise<FileTrongKho[]>;
+  /** Tổng số byte một người đang chiếm. */
+  daDung(nguoiId: string): Promise<number>;
+  /** Dọn bộ đệm về dưới hạn mức; trả về số byte đã giải phóng. */
+  donDem(hanMuc?: number): Promise<number>;
 }

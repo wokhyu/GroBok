@@ -158,6 +158,28 @@ Kiểm chứng: 74/74 test logic, `tsc --noEmit` sạch, lint sạch, build sạ
 
 Viết `src/lib/repo/supabase.ts` cài cùng interface `KhoDuLieu`, đổi một dòng export trong `src/lib/repo/index.ts`. Auth magic link, ảnh vào Storage (bảng `anh` local thành bộ đệm ngoại tuyến), chat câu lạc bộ chuyển sang Realtime.
 
+### G14 — Kho file mở rộng được (phần không cần khoá đã xong)
+
+File sách tách khỏi metadata: metadata ở Postgres của Supabase, còn nội dung file ở kho đối tượng Cloudflare R2. Lý do chọn R2 là băng thông ra không mất tiền — sách được mở đi mở lại nên tiền thật nằm ở lượt tải xuống chứ không ở dung lượng lưu. Ở mức 300 người và 320GB tải mỗi tháng, R2 tốn khoảng 0,8 đô một tháng trong khi Supabase Storage hay S3 tốn khoảng 30 đô. Mười GB đầu ở R2 và gói miễn phí của Supabase gánh được giai đoạn đầu, nên khởi điểm là 0 đồng.
+
+Bốn luật giữ cho chi phí không phình:
+
+- **Mặc định vẫn là cục bộ.** Sách đọc một mình nằm nguyên trong máy như hiện nay; chỉ cuốn bật chia sẻ mới lên kho chung. Đây là đòn nặng nhất, cắt phần lớn dung lượng phải trả tiền, và cũng thu hẹp luôn rủi ro bản quyền vì máy chủ chỉ giữ file đã được chia sẻ.
+- **Khử trùng lặp theo chuỗi băm SHA-256 của nội dung.** Cả nhóm cùng một cuốn thì kho chỉ giữ một bản.
+- **Bộ đệm.** File tải về giữ lại trong IndexedDB, dọn bản lâu không đụng tới khi vượt hạn mức; bản gốc của chính máy không bao giờ bị dọn.
+- **Hạn mức.** Mỗi file tối đa 50MB, mỗi người tối đa 2GB — chặn ở cả client lẫn Postgres.
+
+Đã dựng (chưa cần khoá R2):
+
+- `src/lib/khoFile.ts` — băm nội dung, dựng khoá trong kho, kiểm cỡ file và hạn mức, chọn bản cần dọn khỏi bộ đệm. Kèm `tests/khoFile.test.mts`.
+- `src/lib/db.ts` version 5 — hai bảng `fileKho` (nội dung, khoá là chuỗi băm) và `fileSoHuu` (ai giữ file nào); `Book.fileHash`.
+- `src/lib/repo/types.ts` — interface `KhoFile`, tách khỏi `KhoDuLieu` vì hai bên sẽ nằm ở hai nơi khác nhau và không phải đổi cùng lúc.
+- `src/lib/repo/fileLocal.ts` — bản cài đặt trong máy, đã chạy đủ luật khử trùng lặp, hạn mức và đếm số người giữ.
+- `kho.datChiaSeSach` và `kho.xoaSach` đi qua kho file, nên hạn mức tính đúng ngay từ bây giờ; `/thu-vien/nhom` hiện thanh "Đã dùng … trên 2,0 GB", `/thu-vien` hiện câu báo lỗi khi quá cỡ hoặc hết chỗ.
+- `docs/luoc-do-kho-file.sql` — lược đồ Postgres tương ứng: hai bảng trên, trigger chặn hạn mức, trigger dọn nội dung không còn ai giữ (đẩy khoá vào hàng đợi `file_cho_xoa` để tác vụ nền xoá trong R2), và chính sách RLS.
+
+Còn lại khi có khoá: route máy chủ cấp URL ký hạn ngắn sau khi kiểm phiên đăng nhập, `src/lib/repo/fileR2.ts` cài cùng interface `KhoFile`, và tác vụ nền đọc `file_cho_xoa`. Khoá R2 không bao giờ được gửi xuống trình duyệt.
+
 ## Đợt D — dựng lại giao diện theo bố cục Flybook (xong)
 
 Mục tiêu đợt này là phần nhìn, không đổi mô hình dữ liệu (trừ bảng thông báo mới ở D8). Chép bố cục, khoảng cách và hình dạng thành phần từ ảnh chụp trong `Flybook/`; không chép tên, logo, biểu tượng riêng, ảnh minh hoạ hay chuỗi chữ Hàn của họ. Mọi ảnh trang trí (thẻ câu lạc bộ, thử thách, thẻ curation) dùng nền chuyển sắc tự sinh từ `src/lib/mauNen.ts`.
@@ -195,7 +217,7 @@ Các giá trị chữ mờ và màu nhấn đã được chỉnh lại sau khi �
 - Rà tương phản chữ/nền theo WCAG trên cả ba giao diện (sáng, tối, giấy) và bảy tuyến chính, tính cả nền trong suốt của header và thanh tab: không còn chỗ nào dưới ngưỡng. Ba chỗ hỏng tìm được đã sửa: chữ mờ quá nhạt ở cả ba bảng màu, chữ trắng viết cứng trên nền nhấn, và màu nhấn của giao diện giấy đặt trên chip `--nhan-mo`.
 - Chạy lại luồng câu lạc bộ trong Chrome: vào nhóm, gửi tin nhắn, tải lại trang thì tin vẫn còn; tham gia thử thách thì nút đổi thành "Rời thử thách"; console sạch.
 - Nâng vùng chạm trong `src/components/reader/ThanhTts.tsx` lên 44px — việc còn nợ từ đợt trước, nay đã xong.
-- Còn nợ: G13 Supabase.
+- Còn nợ: G13 Supabase, và phần cần khoá của G14 (kho file trên R2).
 
 Lưu ý khi chạy lại các kịch bản kiểm chứng: `npm run build` xoá chunk của `npm run dev`, nên máy chủ dev đang chạy sẽ trả 404 cho `_next/static/chunks/main-app.js` và mọi trang chỉ hiện phần dựng sẵn (chữ "Đang mở…"). Khởi động lại dev trước khi rà bằng trình duyệt.
 
@@ -216,7 +238,7 @@ Lưu ý khi chạy lại các kịch bản kiểm chứng: `npm run build` xoá 
 - **Ranh giới thật và giả phải rõ**: người dùng cần biết ngay bài đăng và câu lạc bộ là dữ liệu mẫu chứ không phải người thật.
 - **Đọc vắt qua nửa đêm**: thời gian đọc bị chia cho hai ngày lịch, mỗi ngày có thể dưới ngưỡng 60 giây nên không ngày nào được tính vào chuỗi. Đúng theo định nghĩa hiện tại nhưng đáng xem lại khi làm phần chuỗi ngày đọc trên hồ sơ.
 - **Bản quyền khi chia sẻ file**: cho thành viên dùng chung file EPUB/PDF là chuyện khác hẳn việc mỗi người tự đọc file của mình. Đợt này giữ ở mức local nên chưa phát tán gì, nhưng khi cắm Supabase Storage phải cân nhắc lại: giới hạn trong nhóm kín, ghi nhật ký ai tải lên, và giữ dòng nhắc trong giao diện.
-- **Ngưỡng lưu trữ**: danh mục và dữ liệu mẫu đều là văn bản nên nhẹ; file sách người dùng tải lên mới là phần nặng.
+- **Ngưỡng lưu trữ**: danh mục và dữ liệu mẫu đều là văn bản nên nhẹ; file sách người dùng tải lên mới là phần nặng. Xem G14 để biết cách chặn: chỉ đẩy lên cuốn được chia sẻ, khử trùng lặp theo nội dung, hạn mức 2GB mỗi người.
 
 ## Trạng thái kiểm chứng G12 (ghi lại ngày 19/08/2026)
 

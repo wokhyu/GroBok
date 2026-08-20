@@ -32,6 +32,8 @@ export interface Book {
   /** Người dùng đánh dấu file này để chia sẻ với nhóm nội bộ. */
   chiaSeNhom?: boolean;
   nguoiTaiLenId?: string;
+  /** Khoá của file trong kho chung; chỉ có khi đã bật chia sẻ. */
+  fileHash?: string;
 }
 
 export interface Progress {
@@ -251,6 +253,41 @@ export interface ThongBao {
   createdAt: number;
 }
 
+/**
+ * Một file trong kho chung, đánh khoá bằng chuỗi băm nội dung.
+ *
+ * Trùng nội dung là trùng khoá nên cả nhóm cùng đọc một cuốn chỉ tốn một bản.
+ * Khi kho chuyển lên máy chủ, bảng này tụt xuống làm bộ đệm ngoại tuyến và
+ * `dungLuc` quyết định bản nào bị dọn trước.
+ */
+export interface FileKho {
+  hash: string;
+  blob: Blob;
+  soByte: number;
+  dinhDang: DinhDangSach;
+  taoLuc: number;
+  /** Lần cuối đọc tới. */
+  dungLuc: number;
+  /** Bản gốc của máy này chứ không phải bản tải về; không được dọn. */
+  goc?: boolean;
+}
+
+/**
+ * Ai đưa file nào lên. Tách khỏi `FileKho` vì nhiều người có thể cùng sở hữu
+ * một nội dung: hạn mức tính theo bảng này, còn nội dung chỉ xoá khi không
+ * còn ai giữ.
+ */
+export interface FileSoHuu {
+  /** `${hash}|${nguoiId}` để khỏi cần khoá phức hợp. */
+  id: string;
+  hash: string;
+  nguoiId: string;
+  /** Tên sách lúc chia sẻ, giữ lại để liệt kê mà không phải tra bảng `books`. */
+  ten: string;
+  soByte: number;
+  taoLuc: number;
+}
+
 export interface Settings {
   id: "singleton";
   fontFamily: KieuChu;
@@ -303,6 +340,8 @@ const db = new Dexie("grobok") as Dexie & {
   thachThuc: EntityTable<ThachThuc, "id">;
   chatClb: EntityTable<TinNhanClb, "id">;
   thongBao: EntityTable<ThongBao, "id">;
+  fileKho: EntityTable<FileKho, "hash">;
+  fileSoHuu: EntityTable<FileSoHuu, "id">;
 };
 
 db.version(1).stores({
@@ -337,6 +376,13 @@ db.version(3).stores({
 // Bảng thông báo thêm ở version 4; các bảng cũ giữ nguyên nên không cần upgrade.
 db.version(4).stores({
   thongBao: "id, createdAt, daDoc",
+});
+
+// Kho file dùng chung thêm ở version 5. `Book.fileHash` là trường tuỳ chọn nên
+// sách cũ đọc ra vẫn hợp lệ, không cần hàm upgrade.
+db.version(5).stores({
+  fileKho: "hash, dungLuc, taoLuc",
+  fileSoHuu: "id, hash, nguoiId, taoLuc",
 });
 
 export { db };
